@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Налаштування акаунта · JuriMetrics{% endblock %}
+{% block breadcrumb %}Мій простір / Налаштування{% endblock %}
+{% block content %}<header class="ux-page-hero"><div><p class="eyebrow">ОБЛІКОВИЙ ЗАПИС</p><h1>Мій профіль</h1><p>Редагуйте дані акаунта та вирішуйте, чи зберігати власні запити.</p></div></header>
+<div class="ux-two-cols"><section class="ux-section"><h2>Особисті дані</h2><form method="post" class="ux-auth-form">{% csrf_token %}{% for field in form %}<div class="ux-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<label class="ux-check-row"><input type="checkbox" name="save_history" {% if prefs.save_history %}checked{% endif %}><span>Зберігати історію моїх пошуків та аналізів</span></label><p class="ux-help">Якщо вимкнути, нові запити не записуватимуться. Попередню історію можна видалити окремо.</p><button class="primary-button" type="submit">Зберегти налаштування</button></form></section>
+<section class="ux-section"><h2>Безпека та приватність</h2><p>Ім'я користувача: <strong>{{ request.user.username }}</strong></p><p>Особиста історія ізольована за акаунтом; інші користувачі не можуть відкрити ваші записи через посилання.</p><div class="ux-profile-links"><a class="ux-outline" href="{% url 'workspace:password' %}">Змінити пароль</a><a class="ux-outline" href="{% url 'workspace:history' %}">Керувати історією</a></div><p class="muted">Для публічного розгортання використовуйте HTTPS, окремий секрет Django та надійне сховище резервних копій.</p></section></div>
+{% endblock %}

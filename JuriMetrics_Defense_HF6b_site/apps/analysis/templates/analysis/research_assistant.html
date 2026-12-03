@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Дослідницький асистент{% endblock %}
+{% block breadcrumb %}Дослідницький асистент{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Пояснювальний дослідницький асистент</h1>
+        <p>Асистент працює лише з фактичними даними і показує, що саме було спостережено, як це обчислено і які обмеження є в доступних даних.</p>
+    </div>
+</div>
+
+<div class="card panel">
+    <h2>Спостережувані факти</h2>
+    <ul>
+        {% for item in assistant.observed_facts %}
+            <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card panel">
+    <h2>Обчислені статистики</h2>
+    <dl>
+        <dt>Кількість рішень</dt>
+        <dd>{{ assistant.computed_statistics.decision_count }}</dd>
+        {% if assistant.computed_statistics.court_distribution %}
+        <dt>Розподіл за судами</dt>
+        <dd>
+            {% for label, value in assistant.computed_statistics.court_distribution.items %}
+                {{ label }}: {{ value }}<br>
+            {% endfor %}
+        </dd>
+        {% endif %}
+        {% if assistant.computed_statistics.article_distribution %}
+        <dt>Розподіл статей</dt>
+        <dd>
+            {% for label, value in assistant.computed_statistics.article_distribution.items %}
+                {{ label }}: {{ value }}<br>
+            {% endfor %}
+        </dd>
+        {% endif %}
+    </dl>
+</div>
+
+<div class="card panel">
+    <h2>Інтерпретації</h2>
+    <ul>
+        {% for item in assistant.interpretations %}
+            <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card panel">
+    <h2>Рекомендації</h2>
+    <ul>
+        {% for item in assistant.suggestions %}
+            <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card panel">
+    <h2>Обмеження</h2>
+    <ul>
+        {% for item in assistant.limitations %}
+            <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

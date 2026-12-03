@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Мій простір · JuriMetrics{% endblock %}
+{% block breadcrumb %}Мій простір{% endblock %}
+{% block content %}
+<header class="ux-page-hero"><div><p class="eyebrow">PERSONAL WORKSPACE</p><h1>Мій дослідницький простір</h1><p>Вітаємо, <strong>{{ request.user.first_name|default:request.user.username }}</strong>. Продовжуйте дослідження там, де зупинилися.</p></div><a class="ux-outline" href="{% url 'workspace:profile' %}">⚙ Налаштування</a></header>
+<section class="ux-stat-row"><div class="ux-stat"><span>Збережені запити</span><strong>{{ total }}</strong></div><div class="ux-stat"><span>Категорії з історією</span><strong>{{ kinds|length }}</strong></div><div class="ux-stat"><span>Збереження історії</span><strong>{% if prefs.save_history %}Увімкнено{% else %}Вимкнено{% endif %}</strong></div></section>
+<section class="ux-section"><div class="ux-section-head"><h2>Почати дослідження</h2></div><div class="ux-action-grid">
+<a class="ux-action" href="{% url 'decision-search' %}"><span class="ux-action-icon">⌕</span><strong>Пошук рішень</strong><small>Знайдіть рішення за фактами, номером або статтею</small><span aria-hidden="true">↗</span></a>
+<a class="ux-action" href="{% url 'analysis' %}"><span class="ux-action-icon">▥</span><strong>Юриметрія</strong><small>Порівняйте результати та подібність обставин</small><span aria-hidden="true">↗</span></a>
+<a class="ux-action" href="{% url 'legal-intelligence-v12' %}"><span class="ux-action-icon">✦</span><strong>Аналіз тексту</strong><small>Виділіть факти й суперечності зі звичайного опису</small><span aria-hidden="true">↗</span></a>
+<a class="ux-action" href="{% url 'uncertainty-index-v12' %}"><span class="ux-action-icon">◈</span><strong>Індекс невизначеності</strong><small>Перевірте неоднорідність порівнюваних груп</small><span aria-hidden="true">↗</span></a>
+</div></section>
+<div class="ux-two-cols"><section class="ux-section"><div class="ux-section-head"><h2>Останні дії</h2><a href="{% url 'workspace:history' %}">Уся історія →</a></div>{% for item in recent %}
+<div class="ux-history-mini"><div><span class="ux-kind">{{ item.get_kind_display }}</span><strong>{{ item.title }}</strong><small>{{ item.last_used_at|date:'d.m.Y H:i' }} · {{ item.visits }} використ.</small></div><a class="ux-icon-link" href="{% url 'workspace:replay' item.pk %}" aria-label="Повторити запит">↗</a></div>
+{% empty %}<div class="ux-empty">Тут з'являться запити після входу та першого пошуку. <a href="{% url 'decision-search' %}">Спробувати пошук</a></div>{% endfor %}</section>
+<section class="ux-section"><div class="ux-section-head"><h2>Обране</h2><a href="{% url 'workspace:history' %}?favorite=1">Переглянути →</a></div>{% for item in favorites %}<div class="ux-history-mini"><div><span class="ux-kind">{{ item.get_kind_display }}</span><strong>{{ item.title }}</strong></div><a class="ux-icon-link" href="{% url 'workspace:replay' item.pk %}" aria-label="Відкрити збережений запит">↗</a></div>{% empty %}<div class="ux-empty">Позначайте важливі запити зірочкою в історії.</div>{% endfor %}
+<h3>За напрямами</h3><div class="ux-kind-chips">{% for category in kinds %}<a href="{% url 'workspace:history' %}?kind={{ category.kind }}">{{ category.label }} · {{ category.total }}</a>{% empty %}<span class="muted">Поки немає записів</span>{% endfor %}</div></section></div>
+{% endblock %}

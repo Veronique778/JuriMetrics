@@ -1,0 +1,3 @@
+# Developer/CI only; not needed for the ordinary desktop window.
+pytest>=8,<10
+pytest-django>=4.9,<5

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Демонстрація для МАН · JuriMetrics{% endblock %}
+{% block breadcrumb %}Наукова презентація / Демонстраційний режим{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">JURIMETRICS / MAN DEFENSE MODE</p><h1>Поясни метод.<span class="headline-dot"> Доведи результат.</span></h1>
+<p class="muted">Інтерактивна демонстрація юриметричного показника. Усі значення на цій сторінці вигадані для пояснення, а не отримані з українських судів.</p></div><div class="heading-actions"><a class="secondary-button" href="{% url 'control_center:science' %}">Перевірка наукових результатів ↗</a></div></section>
+<section class="v7-defense-hero" aria-label="Головне пояснення дослідження"><div><span class="v7-light-label">НАУКОВА ПРОБЛЕМА</span><h2>Однакові умови — різні рішення?</h2>
+<p>Спочатку перевіряємо, що справи юридично зіставні. Потім вимірюємо різноманіття результатів усередині однорідної групи. Статистична різниця не є доказом корупції чи незаконності.</p>
+<div class="v7-pill-row"><span>Джерела</span><span>Юридичні критерії</span><span>Мітки</span><span>Експеримент</span></div></div><div class="v7-hero-mark" aria-hidden="true">J<span>.</span></div></section>
+<section class="panel v7-panel"><div class="section-heading"><div><p class="eyebrow">01 / ІНТЕРАКТИВНА МАТЕМАТИКА</p><h2>Як змінюється неоднорідність</h2><p class="muted">Приклад лише для двох наперед визначених категорій результатів, 100 синтетичних зіставних справ.</p></div></div>
+<div class="v7-scenarios" role="group" aria-label="Обрати синтетичний сценарій">
+ <a href="?scenario=consistent" class="{% if selected == 'consistent' %}is-active{% endif %}">90 / 10 · концентрація</a>
+ <a href="?scenario=mixed" class="{% if selected == 'mixed' %}is-active{% endif %}">55 / 45 · змішані</a>
+ <a href="?scenario=balanced" class="{% if selected == 'balanced' %}is-active{% endif %}">50 / 50 · рівні</a>
+</div>
+<div class="v7-demo-grid"><div><div class="v7-result-bar v7-scenario-{{ selected }}" role="img" aria-label="Синтетичний розподіл: перша категорія {{ yes }} відсотків, друга — {{ no }} відсотків"><div class="v7-bar-a">{{ yes }}%</div><div class="v7-bar-b">{{ no }}%</div></div>
+<div class="v7-legend"><span><i class="v7-dot-a"></i> Категорія A</span><span><i class="v7-dot-b"></i> Категорія B</span></div>
+<p class="muted">Нормована ентропія H = −Σpᵢ·log₂(pᵢ) / log₂(2). За двох категорій значення 0 — концентрація, 1 — рівний розподіл.</p></div>
+<div class="v7-result"><span>УМОВНИЙ ІНДЕКС НЕОДНОРІДНОСТІ</span><strong>{{ entropy|floatformat:3 }}</strong><progress value="{{ entropy_pct }}" max="100"></progress><small>Обчислено з вигаданих даних. Не показник корупції.</small></div></div>
+</section>
+<section class="v7-twocol"><article class="panel v7-panel"><p class="eyebrow">02 / АРХІТЕКТУРА</p><h2>Як працює JuriMetrics</h2>
+<div class="v7-step"><b>1</b><span>Реєстр → підтверджені документи, реквізити, редакції норм.</span></div>
+<div class="v7-step"><b>2</b><span>Двоє незалежних рецензентів → юридично зіставні та незіставні пари.</span></div>
+<div class="v7-step"><b>3</b><span>PyTorch проти TF-IDF → чесне порівняння на відкладеній вибірці.</span></div>
+<div class="v7-step"><b>4</b><span>Статистичний аналіз → звіт, помилки, обмеження, джерела.</span></div>
+</article><article class="panel v7-panel"><p class="eyebrow">03 / РЕАЛЬНА ГОТОВНІСТЬ</p><h2>На чому ґрунтується висновок</h2>
+<dl class="v7-details"><div><dt>Карток у корпусі</dt><dd>{{ stats.cases }}</dd></div><div><dt>Перевірених карток</dt><dd>{{ stats.training_ready_cases }}</dd></div><div><dt>Пар, готових до навчання</dt><dd>{{ stats.training_ready_pairs }}</dd></div><div><dt>Спірних незалежних оцінок</dt><dd>{{ stats.dual_disputed }}</dd></div></dl>
+<p class="ai-warning">Демонстраційний сценарій не підтверджує науковий висновок. До захисту потрібен реальний експеримент на перевірених рішеннях.</p>
+</article></section>
+{% endblock %}

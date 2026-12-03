@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Якість даних — JuriMetrics{% endblock %}
+{% block breadcrumb %}Якість даних{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">ПОВНОТА ТА ПОХОДЖЕННЯ</p><h1>Якість корпусу</h1>
+        <p class="muted">Повнота вимірює заповненість полів, а не точність, автентичність чи юридичну достатність даних.</p>
+    </div>
+</section>
+<section class="metrics" aria-label="Зведені показники якості">
+    <article class="metric-card"><span class="metric-label">Рішень</span><strong class="metric-value">{{ decision_count }}</strong></article>
+    <article class="metric-card"><span class="metric-label">Середня повнота</span><strong class="metric-value">{% if average_completeness == None %}—{% else %}{{ average_completeness }}%{% endif %}</strong></article>
+    <article class="metric-card"><span class="metric-label">Не перевірено</span><strong class="metric-value">{{ unverified_count }}</strong><span class="metric-note">Потребують джерельної перевірки</span></article>
+    <article class="metric-card"><span class="metric-label">Синтетичні</span><strong class="metric-value">{{ synthetic_count }}</strong><span class="metric-note">Не є реальними судовими рішеннями</span></article>
+    <article class="metric-card"><span class="metric-label">Дублікати-кандидати</span><strong class="metric-value">{{ duplicate_group_count }}</strong><span class="metric-note">Той самий SHA-256 відбиток; потрібна перевірка</span></article>
+    <article class="metric-card"><span class="metric-label">Непідтверджені зв'язки</span><strong class="metric-value">{{ unverified_link_count }}</strong><span class="metric-note">Рішення пов'язане зі справою, яка не має статусу «перевірено»</span></article>
+    <article class="metric-card"><span class="metric-label">Підозра на пошкоджений текст</span><strong class="metric-value">{{ corrupted_text_count }}</strong><span class="metric-note">Знайдено символ заміни Unicode U+FFFD</span></article>
+    <article class="metric-card"><span class="metric-label">Пакети текстового імпорту з помилками</span><strong class="metric-value">{{ failed_text_extraction_count }}</strong><span class="metric-note">Лише помилки, зафіксовані в історії імпорту</span></article>
+</section>
+<section class="panel">
+    <h2>Відсутні поля</h2>
+    <div class="table-scroll"><table><thead><tr><th>Поле</th><th>Записів без значення</th></tr></thead><tbody>
+    {% for label, count in missing_fields %}<tr><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+<section class="panel">
+    <h2>Кандидати на перевірку походження та цілісності</h2>
+    <p class="muted">Ці сигнали не підтверджують помилку. Дати з неоднозначним форматом та історичні редакції норм не зберігаються системно, тому автоматично не оцінюються.</p>
+    {% if duplicate_decisions %}<h3>Однаковий вміст за fingerprint</h3><ul>{% for decision in duplicate_decisions %}<li><a href="{% url 'decision-detail' decision.pk %}">{{ decision.case_number }}</a> · {{ decision.source|default:"Джерело невідоме" }} · {{ decision.fingerprint|slice:":12" }}</li>{% endfor %}</ul>{% endif %}
+    {% if unverified_linked_decisions %}<h3>Посилання на справу потребує перевірки</h3><ul>{% for decision in unverified_linked_decisions %}<li><a href="{% url 'decision-detail' decision.pk %}">{{ decision.case_number }}</a> → справа {{ decision.court_case.case_number }} ({{ decision.court_case.get_verification_status_display }})</li>{% endfor %}</ul>{% endif %}
+    {% if corrupted_text_decisions %}<h3>Текст містить U+FFFD</h3><ul>{% for decision in corrupted_text_decisions %}<li><a href="{% url 'decision-detail' decision.pk %}">{{ decision.case_number }}</a></li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="panel table-panel">
+    <h2>Найменш повні записи</h2>
+    {% if page_obj %}
+    <div class="table-scroll"><table><thead><tr><th>Рішення</th><th>Стаття</th><th>Дата</th><th>Джерело</th><th>Статус перевірки</th><th>Заповненість</th></tr></thead><tbody>
+    {% for decision in page_obj %}<tr>
+        <td><a href="{% url 'decision-detail' decision.pk %}">{{ decision.case_number }}</a></td>
+        <td>{{ decision.article }}</td>
+        <td>{{ decision.decision_date|default:"—" }}</td>
+        <td>{% if decision.source %}{{ decision.source.name }}{% else %}Не вказано{% endif %}{% if decision.source.is_synthetic %}<br><span class="badge">Синтетичний запис</span>{% endif %}</td>
+        <td>{{ decision.get_verification_status_display }}</td>
+        <td>{{ decision.quality_score|floatformat:0 }}%</td>
+    </tr>{% endfor %}
+    </tbody></table></div>
+    {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Сторінки звіту якості">
+        {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Попередня</a>{% endif %}
+        <span>Сторінка {{ page_obj.number }} із {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Наступна</a>{% endif %}
+    </nav>{% endif %}
+    {% else %}<div class="empty-state"><h3>Корпус ще порожній</h3><p>Після імпорту тут з'явиться звіт про пропуски та повноту записів.</p></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Юриметрія · JuriMetrics{% endblock %}
+{% block breadcrumb %}Юриметрія{% endblock %}
+{% block content %}
+<div class="qm-wrap">
+  <section class="qm-hero"><span class="qm-kicker">JURIMETRICS / ПОРІВНЯННЯ</span><h1>Юриметрія без зайвих кроків</h1><p>Обери рішення в пошуку або введи статтю. Спершу побачиш їхні результати, а потім — чи достатньо підтверджених даних для наукового індексу.</p><div class="qm-actions"><a class="qm-ghost" href="{% url 'decision-search' %}">← Пошук справ</a><a class="qm-ghost" href="{% url 'analysis' %}">Поглиблена Java-аналітика ↗</a></div></section>
+  <form class="qm-inline qm-box" method="get" action="{% url 'quick-jurimetry-v17' %}"><label for="qm-query">Опис справи</label><input id="qm-query" name="q" maxlength="2000" placeholder="Наприклад: шахрай обманом отримав гроші" value="{{ request.GET.q|default:'' }}"><label for="qm-article">Стаття (необов'язково)</label><input id="qm-article" name="article" maxlength="60" placeholder="Наприклад: 130" value="{{ request.GET.article|default:'' }}"><button class="qm-main-btn" type="submit">Показати розподіл →</button></form>
+  {% if message %}<div class="qm-note">{{ message }}</div>{% endif %}
+  {% if saved_run %}<div class="qm-note">Знімок аналізу №{{ saved_run.pk }} · {{ saved_run.created_at|date:'Y-m-d H:i' }} · <a href="{{ export_url }}">Завантажити склад вибірки, параметри та результати (JSON)</a><br><small>SHA-256: {{ saved_run.data_digest }}</small></div>{% endif %}
+  {% if analysis %}
+    {% if use_demo %}<div class="qm-note qm-alert"><strong>DEMO:</strong> усі показані тут справи вигадані. Їхній розподіл не описує судову практику.</div>{% endif %}
+    <div class="qm-stat-row"><div><strong>{{ analysis.input_count }}</strong><span>Вибрано документів</span></div><div><strong>{{ analysis.eligible_count }}</strong><span>Можна включити до контрольованої вибірки</span></div><div><strong>{{ analysis.eligible_scientific_groups }}</strong><span>Груп із достатньою експертною розміткою для індексу</span></div></div>
+    <section class="qm-results"><h2>Описовий розподіл результатів</h2><p class="qm-disclaimer">Це всі вибрані документи, включно з непідтвердженими. Не роби статистичних висновків із цього графіка.</p>
+      {% if raw_outcomes %}<div class="qm-outcomes">{% for item in raw_outcomes %}<div class="qm-outcome"><strong>{{ item.0 }}</strong><span>{{ item.1 }} записів</span></div>{% endfor %}</div>{% else %}<div class="qm-empty">Результати у вибраних записах не вказані.</div>{% endif %}
+    </section>
+    <section class="qm-results"><h2>Перевірка наукової придатності</h2><p>{{ analysis.notice }}</p>
+      {% if analysis.excluded %}<h3>Чому частина записів виключена</h3><div class="qm-outcomes">{% for reason,num in analysis.excluded.items %}<div class="qm-outcome"><strong>{{ reason }}</strong><span>{{ num }}</span></div>{% endfor %}</div>{% endif %}
+      {% for group in analysis.groups %}<article class="qm-case"><h3>Ст. {{ group.article }}, ч. {{ group.part }} · {{ group.stage }}</h3><p>Редакція: {{ group.law_version }} · Рік: {{ group.period }}</p><p>Незалежних проваджень: {{ group.count }}</p>{% for outcome in group.outcomes %}<div class="qm-outcome"><strong>{{ outcome.label }}</strong><span>{{ outcome.count }} ({{ outcome.share|floatformat:2 }})</span></div>{% endfor %}{% for warning in group.warnings %}<p class="qm-disclaimer">{{ warning }}</p>{% endfor %}</article>{% empty %}<p>Немає жодної достатньо підтвердженої групи.</p>{% endfor %}
+    </section>
+    <section class="qm-results"><h2>Індекс неоднорідності перевірених груп</h2>
+      <p>Нормована ентропія: H = −Σ pᵢ ln(pᵢ) / ln(8). Значення від 0 до 1 описує розподіл восьми заздалегідь визначених категорій результатів. Воно не оцінює правомірність рішень.</p>
+      {% for group in analysis.scientific_groups %}<article class="qm-case"><h3>{{ group.label }} · Рік {{ group.period }}</h3><p>Незалежних проваджень: {{ group.n }}</p>
+        {% if group.index %}<p><strong>H = {{ group.index.normalized_entropy }}</strong> · 95% bootstrap інтервал: {{ group.index.bootstrap_percentile_95.0 }}–{{ group.index.bootstrap_percentile_95.1 }}</p>
+          {% for outcome in group.index.distribution %}<div class="qm-outcome"><strong>{{ outcome.label }}</strong><span>{{ outcome.count }} · Частка {{ outcome.share }} · 95% Wilson: {{ outcome.wilson_interval.0 }}–{{ outcome.wilson_interval.1 }}</span></div>{% endfor %}
+          {% for warning in group.cautions %}<p class="qm-disclaimer">{{ warning }}</p>{% endfor %}
+          {% for candidate in group.rare_outcome_candidates %}<p class="qm-disclaimer">Документ {{ candidate.id }}: {{ candidate.reason }} Це розвідувальний сигнал, а не статистичний доказ аномалії чи корупції.</p>{% endfor %}
+        {% else %}<p>Потрібно щонайменше 20 незалежних перевірених проваджень цієї самої групи. Індекс не обчислено.</p>{% endif %}</article>
+      {% empty %}<p>Перевірених зіставних груп немає. Потрібні підтверджений повний текст, перевірена справа, юридичний кодекс, редакція закону, стадія, група фактичних обставин і перевірена категорія результату.</p>{% endfor %}
+      {% if analysis.scientific_exclusions %}<details><summary>Причини невключення до наукового розрахунку</summary>{% for reason,num in analysis.scientific_exclusions.items %}<p>{{ reason }}: {{ num }}</p>{% endfor %}</details>{% endif %}
+      <p class="qm-disclaimer">Пошукова вибірка не є випадковою вибіркою всього реєстру. Довірчі інтервали умовні щодо незалежності та якості розмітки; перевіряйте законодавчі редакції, часовий контекст і зміщення добору. Java не потрібна для цього розрахунку.</p>
+    </section>
+    <section class="qm-results"><h2>Вибрані документи</h2><div class="qm-grid">{% for case in sample %}<article class="qm-case"><strong>{{ case.case_number }}</strong>{% if use_demo %}<span class="qm-warning">Вигадано</span>{% elif case.verification_status != 'verified' %}<span class="qm-warning">Не підтверджено</span>{% endif %}<p class="qm-excerpt">{{ case.circumstances|truncatechars:230 }}</p><small class="qm-reason">{{ case.article }} · {{ case.outcome|default:'Результат невідомий' }}</small>{% if not use_demo %}<p><a href="{% url 'decision-detail' case.pk %}">Відкрити документ →</a></p>{% endif %}</article>{% endfor %}</div></section>
+  {% else %}
+  <div class="qm-empty"><h2>Почни з пошуку справ</h2><p>Напиши опис, постав галочки поруч із кількома рішеннями й натисни «Порівняти». Можна окремо перевірити демонстраційний набір.</p><a class="qm-ghost" href="{% url 'quick-jurimetry-v17' %}?demo=1">Показати вигаданий демонабір</a></div>
+  {% endif %}
+</div>
+{% endblock %}

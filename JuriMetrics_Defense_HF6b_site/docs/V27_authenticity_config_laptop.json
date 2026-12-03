@@ -1,0 +1,30 @@
+{
+ "manifests": {
+  "deep_category jdc_20261127_172347": "{PROF}/models/jm_deep26_category/jdc_20261127_172347/dataset_manifest.json"
+ },
+ "weights": {
+  "JM-Language V26.2 (MLM з нуля)": {
+   "path": "{PROF}/v26_run/v262/language/encoder.pt",
+   "init": "seed:2611",
+   "builder": "encoder"
+  },
+  "JM-Language V27 multitask": {
+   "path": "{PROF}/v27_run/multitask/encoder.pt",
+   "init": "{PROF}/v26_run/v262/language/encoder.pt"
+  },
+  "JM-Generator (дослідницький)": {
+   "path": "{PROF}/v27_run/generator/generator.pt",
+   "init": "seed:27",
+   "builder": "causal"
+  }
+ },
+ "ablation": {
+  "V26.2 абляція JM-Category (ноутбук)": "{PROF}/v26_run/v262/ablation/ablation.json"
+ },
+ "gui_weights": "{PROF}/v27_run/gui_weights/gui_weights.json",
+ "queries": [
+  "Мене зупинила поліція, я керував автомобілем після того як випив пиво, від огляду на місці відмовився. Що мені загрожує?",
+  "Роботодавець звільнив працівника без попередження і не виплатив заробітну плату за два місяці",
+  "Сусід затопив квартиру, пошкоджено стелю і шпалери, відмовляється відшкодувати шкоду"
+ ]
+}

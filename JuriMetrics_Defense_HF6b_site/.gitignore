@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+.idea/
+.vscode/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+data/db.sqlite3
+data/db.sqlite3-*
+data/db.sqlite3.pre-implementation.bak
+data/uploads/
+services/jurimetrics-analytics/target/
+data/ai_training/
+data/legal_ai_seed/
+*.sqlite3.bak
+# Private backups and model artifacts
+data/backups/
+data/ai_training/
+*.sqlite3-shm
+*.sqlite3-wal
+
+# v10 semantic artifact and locally installed pretrained model (do not publish)
+data/semantic_v10/
+models/semantic_e5/
+# v10.2 locally generated diagnostic results (may contain record IDs)
+data/quality_reports/

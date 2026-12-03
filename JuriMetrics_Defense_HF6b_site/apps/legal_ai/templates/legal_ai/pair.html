@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Порівняння {{ pair.left_id }} / {{ pair.right_id }} · JuriMetrics{% endblock %}
+{% block breadcrumb %}AI / перевірка пари{% endblock %}
+{% block content %}
+<section class="page-heading"><div>
+ <a href="{% url 'legal_ai:index' %}">← До черги</a>
+ <p class="eyebrow">ПЕРЕВІРКА ЮРИДИЧНОЇ ЗІСТАВНОСТІ</p>
+ <h1>{{ pair.left_id }} / {{ pair.right_id }}</h1>
+ <p class="muted">{% if vote_summary.state == 'agreed' or vote_summary.state == 'disputed' or vote_summary.state == 'adjudicated' %}Пріоритет: {{ pair.priority }}. Текстовий бал — лише евристика.{% else %}Експертна оцінка без підказок і чужих міток.{% endif %}</p>
+ </div><div class="heading-actions"><span class="tag">{% if blind %}Сліпа експертна оцінка{% else %}{{ vote_summary.state }}{% endif %}</span>{% if next_pending_id %}<a class="secondary-button" href="{% url 'legal_ai:pair' next_pending_id %}">Наступна нерозмічена →</a>{% endif %}</div></section>
+{% if not blind and pair.label != None and not pair.current_review %}<section class="panel ai-alert"><strong>Увага:</strong> після останньої розмітки фактичні дані або статус перевірки змінилися. Мітка застаріла та не експортується в навчання, доки її не підтвердять повторно.</section>{% endif %}
+<section class="ai-dual">
+ {% with record=pair.left gaps=left_gaps %}
+ <article class="panel ai-case"><div class="section-heading"><div><h2>Рішення A · {{ record.case_id }}</h2><p class="muted">{{ record.court|default:"Суд потребує перевірки" }}</p></div><a href="{% url 'legal_ai:record' record.case_id %}" class="secondary-button">Перевірити</a></div>
+ <p><b>Норма:</b> {{ record.statute }} · ст. {{ record.article|default:"?" }} · ч. {{ record.part|default:"?" }}</p>
+ <p><b>Редакція:</b> {{ record.law_version|default:"Не визначено" }}</p>
+ <p><b>Стадія:</b> {{ record.stage|default:"Не визначено" }}</p>
+ <h3>Обставини (без результату)</h3><div class="ai-case-text">{{ record.facts|default:"Опис обставин відсутній"|truncatechars:4000|linebreaksbr }}</div>
+ <p class="muted">{% if record.safe_source_url %}<a href="{{ record.safe_source_url }}" target="_blank" rel="noopener noreferrer">Оригінал у ЄДРСР ↗</a>{% endif %}</p>
+ {% if gaps %}<p class="ai-warning">Не готово для навчання: {{ gaps|join:", " }}</p>{% else %}<p class="ai-yes">Поля джерела засвідчено людиною</p>{% endif %}
+ </article>{% endwith %}
+ {% with record=pair.right gaps=right_gaps %}
+ <article class="panel ai-case"><div class="section-heading"><div><h2>Рішення Б · {{ record.case_id }}</h2><p class="muted">{{ record.court|default:"Суд потребує перевірки" }}</p></div><a href="{% url 'legal_ai:record' record.case_id %}" class="secondary-button">Перевірити</a></div>
+ <p><b>Норма:</b> {{ record.statute }} · ст. {{ record.article|default:"?" }} · ч. {{ record.part|default:"?" }}</p>
+ <p><b>Редакція:</b> {{ record.law_version|default:"Не визначено" }}</p>
+ <p><b>Стадія:</b> {{ record.stage|default:"Не визначено" }}</p>
+ <h3>Обставини (без результату)</h3><div class="ai-case-text">{{ record.facts|default:"Опис обставин відсутній"|truncatechars:4000|linebreaksbr }}</div>
+ <p class="muted">{% if record.safe_source_url %}<a href="{{ record.safe_source_url }}" target="_blank" rel="noopener noreferrer">Оригінал у ЄДРСР ↗</a>{% endif %}</p>
+ {% if gaps %}<p class="ai-warning">Не готово для навчання: {{ gaps|join:", " }}</p>{% else %}<p class="ai-yes">Поля джерела засвідчено людиною</p>{% endif %}
+ </article>{% endwith %}
+</section>
+{% if vote_summary.state == 'agreed' or vote_summary.state == 'disputed' or vote_summary.state == 'adjudicated' %}<section class="panel">
+ <h2>Чому помічник поставив цю пару до черги</h2>
+ <p>{{ pair.assistant_reason|default:"Кандидат сформований автоматичним пошуком схожості" }}</p>
+ <p class="muted">Висновок перевіряє людина. Не виводь мітку тільки з розміру штрафу, складу суду або фінального результату.</p>
+</section>
+{% endif %}
+{% if not blind and vote_summary.label != None %}<section class="panel">
+ <div class="section-heading"><div><h2>Перевірка навченою нейромережею</h2>
+ <p class="muted">Модель оцінює лише підтверджені дані. Її бал — не ймовірність правомірності рішення та не доказ порушення.</p></div>
+ {% if model_available %}<a class="secondary-button" href="?predict=1">Обчислити бал</a>{% else %}<span class="tag">Немає навченої на реальних даних моделі</span>{% endif %}
+ </div>
+ {% if prediction %}
+  <p><b>Статус:</b> {{ prediction.status }}</p>
+  {% if prediction.model_score != None %}<p><b>Дослідницький бал зіставності:</b> {{ prediction.model_score|floatformat:3 }}</p>{% endif %}
+  <p class="muted">{{ prediction.reasons|join:"; " }}</p>
+ {% endif %}
+ {% if prediction_error %}<p class="ai-warning">{{ prediction_error }}</p>{% endif %}
+</section>
+{% endif %}
+{% if form.non_field_errors %}<section class="panel ai-alert" role="alert">{{ form.non_field_errors }}</section>{% endif %}
+<section class="panel ai-review-form v7-vote-workspace" aria-label="Незалежна оцінка рецензента">
+ <p class="eyebrow">V7 / DOUBLE-BLIND PROTOCOL</p>
+ <h2>Моя незалежна юридична оцінка</h2>
+ <p class="muted">Спочатку оцініть обставини та застосовну норму. Чужі мітки, автоматичні підказки й результат нейромережі приховані до завершення двох незалежних оцінок. Після їхнього завершення редагування блокується.</p>
+ {% if my_vote %}<p class="ai-yes">Вашу оцінку збережено: {{ my_vote.get_status_display }} · {{ my_vote.updated_at|date:'d.m.Y H:i' }}</p>
+ {% if vote_summary.state == 'need_two' %}<p class="muted">Очікуємо другого незалежного рецензента. Навчання ще заблоковано.</p>{% elif vote_summary.state == 'agreed' %}<p class="ai-yes">Незалежні оцінки узгоджені. Для навчання також потрібні перевірені першоджерела.</p>{% elif vote_summary.state == 'disputed' %}<p class="ai-warning">Оцінки суперечать одна одній. Потрібне незалежне арбітрування.</p>{% elif vote_summary.state == 'adjudicated' %}<p class="ai-yes">Розбіжність розглянуто незалежним адміністратором.</p>{% endif %}
+ {% endif %}
+ {% if vote_summary.state == 'agreed' or vote_summary.state == 'disputed' or vote_summary.state == 'adjudicated' %}
+ <p class="ai-warning">Оцінювання завершено. Щоб уникнути впливу чужої мітки, переголосування заблоковано. При зміні першоджерела попередні голоси стануть застарілими.</p>
+ {% else %}
+ <form action="{% url 'legal_ai:independent_vote' pair.pk %}" method="post" class="form-grid">{% csrf_token %}
+ {{ vote_form.evidence_token }}
+ <p><label for="{{ vote_form.status.id_for_label }}">Висновок</label>{{ vote_form.status }}{{ vote_form.status.errors }}</p>
+ <p class="ai-span"><label for="{{ vote_form.rationale.id_for_label }}">Юридичне пояснення</label>{{ vote_form.rationale }}{{ vote_form.rationale.errors }}</p>
+ <div class="form-actions"><button type="submit">Зберегти незалежну оцінку</button><span class="muted">Без автоматичного підтвердження джерела й без навчання на неповних даних.</span></div>
+ </form>
+ {% endif %}
+</section>
+{% if may_adjudicate %}
+<section class="panel ai-review-form">
+ <h2>Арбітрування суперечливих оцінок</h2>
+ <p class="ai-warning">Лише суперкористувач, який не голосував за цю пару, може ухвалити незалежне остаточне рішення. Воно не зробить неперевірені джерела придатними до навчання.</p>
+ <form method="post" class="form-grid">{% csrf_token %}
+  {{ form.non_field_errors }}
+{{ form.review_token }}
+  <p><label for="{{ form.status.id_for_label }}">Висновок</label>{{ form.status }}{{ form.status.errors }}</p>
+  <p class="ai-span"><label for="{{ form.rationale.id_for_label }}">Обґрунтування (факти, норми, стадія, відмінності)</label>{{ form.rationale }}{{ form.rationale.errors }}</p>
+  <div class="form-actions"><button type="submit">Зберегти оцінку</button><span class="muted">Запис прив'язується до твого облікового запису й поточної версії обох карток.</span></div>
+ </form>
+ {% if pair.reviewer %}<p class="muted">Остання перевірка: {{ pair.reviewer.get_username }} · {{ pair.reviewed_at|date:"d.m.Y H:i" }}</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Скопіюйте у %LOCALAPPDATA%\\JuriMetricsDesktop\\ontology_user.json і перезапустіть програму. Після змін — переіндексація.",
+  "concepts": [
+    {
+      "id": "ev_breath_device_certificate",
+      "label": "Свідоцтво про повірку приладу",
+      "role": "evidence",
+      "patterns": ["свідоцтв* ~3 про ~2 повірк*", "сертифікат* ~3 відповідност* ~3 прилад*|драгер*"],
+      "weight": 0.8
+    },
+    {
+      "id": "refusal_exam",
+      "patterns": ["не ~2 погодилась|погодився ~3 дмухати"]
+    }
+  ]
+}

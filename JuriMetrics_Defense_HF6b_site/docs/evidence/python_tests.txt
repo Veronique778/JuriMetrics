@@ -1,0 +1,32 @@
+........................................................................ [  9%]
+..................................................................... [ 19%]
+........................................................................ [ 29%]
+.................................................................. [ 38%]
+........................................................................ [ 47%]
+.............................................................................................................................. [ 65%]
+............................................................... [ 73%]
+........................................................................ [ 83%]
+........................................................................ [ 93%]
+................................................                                                            [100%]
+=============================== warnings summary ===============================
+../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+apps/analysis/tests/test_research_projects.py::ResearchProjectTests::test_analysis_stores_reproducible_snapshot_and_updates_project_config
+  /workspace/jurimetrics-ua-MAN/apps/decisions/forms.py:138: RemovedInDjango60Warning: The default scheme will be changed from 'http' to 'https' in Django 6.0. Pass the forms.URLField.assume_scheme argument to silence this warning, or set the FORMS_URLFIELD_ASSUME_HTTPS transitional setting to True to opt into using 'https' as the new default scheme.
+    source_url = forms.URLField(
+
+apps/analysis/tests/test_research_projects.py::ResearchProjectTests::test_analysis_stores_reproducible_snapshot_and_updates_project_config
+  /workspace/jurimetrics-ua-MAN/apps/decisions/forms.py:184: RemovedInDjango60Warning: The default scheme will be changed from 'http' to 'https' in Django 6.0. Pass the forms.URLField.assume_scheme argument to silence this warning, or set the FORMS_URLFIELD_ASSUME_HTTPS transitional setting to True to opt into using 'https' as the new default scheme.
+    source_url = forms.URLField(
+
+apps/analysis/tests/test_research_projects.py::ResearchProjectTests::test_analysis_stores_reproducible_snapshot_and_updates_project_config
+  /workspace/.venvs/jurimetrics/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1148: RemovedInDjango60Warning: The default scheme will be changed from 'http' to 'https' in Django 6.0. Pass the forms.URLField.assume_scheme argument to silence this warning, or set the FORMS_URLFIELD_ASSUME_HTTPS transitional setting to True to opt into using 'https' as the new default scheme.
+    return form_class(**defaults)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+732 passed, 4 warnings, 73 subtests passed in 28.33s

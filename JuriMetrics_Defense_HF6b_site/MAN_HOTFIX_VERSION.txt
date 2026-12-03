@@ -1,0 +1,9 @@
+JuriMetrics v23.0.0 — MAN HOTFIX 2026-11-09
+Base: full original JuriMetrics_v23_0_0
+Changes: source integrity, evidence count correctness, backup non-overwrite, read-only diagnostics
+
+Audit 2026-11-09 (Claude): 15 confirmed defects fixed (foreign-text linking, official-source promotion via URL, full tier counts, long-input performance, ZIP limits, BAT CRLF, launcher, integrity verifier) + 14 regression tests. See CLAUDE_НЕЗАЛЕЖНИЙ_АУДИТ_2026_11_09.md. Windows GUI and real EDRSR data: NOT verified in this audit.
+Follow-up 2026-11-09 (Claude): date contradiction -> mismatch + quarantine with controlled manual review and log; official-download mismatches quarantined (retroactively only after verified backup); explicit analysis limits and scoped statistics; contradictory statements -> DISPUTED, no invented court findings; query corrector no longer corrupts contrary words. 11 regression tests. Windows GUI and real EDRSR data: NOT verified.
+Fix 2026-11-10 (Claude): D9 startup hang on large DB - missing index for retro-quarantine query (616 s -> 4.9 s on 3.2 GB / 200k texts). 1 regression test. Windows GUI: NOT verified.
+Fix 2026-11-10 (Claude): D10 retro-quarantine is per-text (savepoint); damaged bytes quarantined as-is, confirm forbidden; no backup loop on every start. 2 regression tests. Windows GUI: NOT verified.
+Fix 2026-11-10 (Claude): AI-analyst speed - covering index + planner stats built lazily on first analysis, legacy LIKE->range, pending-text ordering; no duplicate 'Send' while analysing. 1.5M records: 13.2 s -> 4.0 s. 2 tests. Windows GUI: NOT verified.

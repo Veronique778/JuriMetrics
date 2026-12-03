@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Знання граф{% endblock %}
+{% block breadcrumb %}Розширений граф знань{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Граф судово-правових зв'язків</h1>
+        <p>Взаємозв'язки між рішеннями, справами, судами, статтями та результатами, отриманими з фактичних записів JuriMetrics.</p>
+    </div>
+</div>
+
+<div class="card panel">
+    <form method="get" class="form-grid compact-grid" aria-label="Фільтри графа">
+        <label>
+            <span>Артикул / стаття</span>
+            <input type="text" name="article" value="{{ filters.article }}">
+        </label>
+        <label>
+            <span>Суд</span>
+            <input type="text" name="court" value="{{ filters.court }}">
+        </label>
+        <label>
+            <span>Дата від</span>
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </label>
+        <label>
+            <span>Дата до</span>
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </label>
+        <label>
+            <span>Пошук</span>
+            <input type="search" name="search" value="{{ filters.search }}" placeholder="Текст, суд, номер справи">
+        </label>
+        <button type="submit" class="btn btn-primary">Застосувати фільтри</button>
+    </form>
+</div>
+
+<div class="card panel">
+    <div class="graph-summary">
+        <div><strong>{{ graph.summary.decision_count }}</strong><span>рішень</span></div>
+        <div><strong>{{ graph.summary.court_count }}</strong><span>судів</span></div>
+        <div><strong>{{ graph.summary.relationship_count }}</strong><span>зв'язків</span></div>
+        <div><strong>{{ graph.summary.relationship_types|length }}</strong><span>типів зв'язків</span></div>
+    </div>
+    <div class="legend" aria-label="Легенда графа">
+        <span><i class="legend-swatch verified"></i> Верифіковано</span>
+        <span><i class="legend-swatch inferred"></i> Висновок</span>
+        <span><i class="legend-swatch candidate"></i> Кандидатна схожість</span>
+    </div>
+</div>
+
+<div class="card panel">
+    {% if graph.nodes %}
+        <div id="graph-container" class="graph-container" aria-live="polite"></div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Порожній стан</h3>
+            <p>Для поточного фільтра немає достатньо записів для побудови графа. Спробуйте ширший діапазон дат або очистіть фільтри.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+const graphData = {{ graph_json|safe }};
+const container = document.getElementById('graph-container');
+if (container && graphData && graphData.nodes && graphData.nodes.length) {
+    const width = Math.max(760, container.clientWidth || 900);
+    const height = 520;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', height);
+
+    const filteredNodes = graphData.nodes.filter((node) => {
+        const search = document.querySelector('input[name="search"]')?.value || '';
+        const article = document.querySelector('input[name="article"]')?.value || '';
+        const court = document.querySelector('input[name="court"]')?.value || '';
+        const matchesText = !search || JSON.stringify(node).toLowerCase().includes(search.toLowerCase());
+        const matchesArticle = !article || (node.metadata && node.metadata.article && node.metadata.article.toLowerCase().includes(article.toLowerCase()));
+        const matchesCourt = !court || (node.metadata && node.metadata.court && node.metadata.court.toLowerCase().includes(court.toLowerCase()));
+        return matchesText && matchesArticle && matchesCourt;
+    });
+
+    const ids = new Set(filteredNodes.map(node => node.id));
+    const filteredEdges = graphData.edges.filter(edge => ids.has(edge.source) && ids.has(edge.target));
+
+    const nodeMap = new Map(filteredNodes.map((node, index) => [node.id, { ...node, x: 80 + (index % 5) * 150, y: 80 + Math.floor(index / 5) * 120 } ]));
+
+    filteredEdges.forEach((edge) => {
+        const source = nodeMap.get(edge.source);
+        const target = nodeMap.get(edge.target);
+        if (!source || !target) return;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', source.x);
+        line.setAttribute('y1', source.y);
+        line.setAttribute('x2', target.x);
+        line.setAttribute('y2', target.y);
+        line.setAttribute('stroke', edge.type === 'similarity_candidate' ? '#f59e0b' : edge.type === 'inferred' ? '#8b5cf6' : '#10b981');
+        line.setAttribute('stroke-width', String(Math.max(1.2, edge.weight * 2.5)));
+        line.setAttribute('opacity', '0.9');
+        svg.appendChild(line);
+    });
+
+    filteredNodes.forEach((node) => {
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', node.x || 120);
+        circle.setAttribute('cy', node.y || 120);
+        circle.setAttribute('r', node.type === 'decision' ? 18 : 14);
+        circle.setAttribute('fill', node.type === 'decision' ? '#2563eb' : node.type === 'court' ? '#f97316' : node.type === 'legal_provision' ? '#a855f7' : node.type === 'outcome' ? '#10b981' : '#334155');
+        circle.setAttribute('stroke', '#ffffff');
+        circle.setAttribute('stroke-width', '2');
+        group.appendChild(circle);
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', (node.x || 120) + 12);
+        label.setAttribute('y', (node.y || 120) + 4);
+        label.setAttribute('fill', '#0f172a');
+        label.setAttribute('font-size', '11');
+        label.textContent = node.label.length > 18 ? `${node.label.slice(0, 18)}…` : node.label;
+        group.appendChild(label);
+
+        group.addEventListener('click', () => {
+            const detail = document.getElementById('node-detail');
+            if (detail) {
+                detail.innerHTML = '<h4>Вибраний вузол</h4><p>' + node.label + '</p><p>Тип: ' + node.type + '</p>';
+            }
+        });
+
+        svg.appendChild(group);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(svg);
+    const detail = document.createElement('div');
+    detail.id = 'node-detail';
+    detail.className = 'graph-detail';
+    detail.innerHTML = '<p>Натисніть на вузол, щоб переглянути деталі.</p>';
+    container.appendChild(detail);
+}
+</script>
+{% endblock %}

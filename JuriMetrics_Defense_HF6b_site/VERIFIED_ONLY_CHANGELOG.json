@@ -1,0 +1,43 @@
+{
+  "source_archive": "JuriMetrics_v23_2_FACTLAW_2026-11-12.zip",
+  "changed_files": [
+    "desktop_app/ai_chat.py",
+    "desktop_app/native_tk.py",
+    "desktop_app/page_search.py",
+    "desktop_app/page_v22.py",
+    "desktop_app/page_v221.py",
+    "desktop_app/page_v23.py",
+    "jurimetrics_ai/autonomous_engine/annotation.py",
+    "jurimetrics_ai/autonomous_engine/engine.py",
+    "jurimetrics_ai/legal22/analyst.py",
+    "jurimetrics_ai/legal22/cli.py",
+    "jurimetrics_ai/legal22/evaluation.py",
+    "jurimetrics_ai/legal22/export.py",
+    "jurimetrics_ai/legal22/jui.py",
+    "jurimetrics_ai/legal22/opendata.py",
+    "jurimetrics_ai/legal22/quality.py",
+    "jurimetrics_ai/legal22/research.py",
+    "jurimetrics_ai/legal22/search.py",
+    "jurimetrics_ai/legal23/analyst23.py",
+    "jurimetrics_ai/legal23/experiments.py",
+    "jurimetrics_ai/legal23/factlaw.py",
+    "jurimetrics_ai/legal23/metastats.py",
+    "jurimetrics_ai/legal23/neural23.py",
+    "jurimetrics_ai/legal23/report.py",
+    "scripts/audit_verified_only.py"
+  ],
+  "removed_bundled_nonofficial": [
+    "demo_man/",
+    "data/legal_ai_seed/",
+    "data/samples/demo_decisions.json",
+    "docs/evidence/final_synthetic_training_2026_11_09/",
+    "docs/evidence/synthetic_smoke/",
+    "docs/v22/reports/model_evaluation_synthetic.json",
+    "DEMO_MAN_WINDOWS.bat"
+  ],
+  "note": "Production uses declared official_metadata only; local provenance manifest proves archive hash/download route, NOT DSA cryptographic signature. Existing profile database not modified. Old model checkpoints must be retrained.",
+  "verification_tests": {
+    "new": "tests_verified_only/test_verified_policy.py",
+    "result": "8 passed; isolated fixtures only"
+  }
+}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Реєстр моделей · JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Моделі{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a href="{% url 'control_center:home' %}">← Центр керування</a><p class="eyebrow">AI / MODEL LINEAGE</p><h1>Історія навчання<span class="headline-dot">.</span></h1><p class="muted">Знімки корпусу та контрольні суми моделей. Позначка «Хеші збігаються» не доводить юридичної точності.</p></div><a href="{% url 'legal_ai:training' %}" class="secondary-button">AI Preflight →</a></section>
+<section class="panel"><div class="section-heading"><div><h2>Моделі та їхні джерела</h2><p class="muted">Лише локальні snapshot-папки. Ця сторінка не завантажує ваги нейромережі й не запускає навчання.</p></div></div>
+<div class="table-scroll"><table><thead><tr><th>Знімок</th><th>Стан файлів</th><th>Справ</th><th>Пар</th><th>F1 нейромережі</th><th>F1 TF-IDF baseline</th><th>Примітка</th></tr></thead><tbody>
+{% for m in models %}<tr><td><strong>{{ m.name }}</strong>{% if m.is_latest %}<span class="v5-kicker">ПОТОЧНА</span>{% endif %}</td><td><span class="v5-state {% if m.status == 'verified_files' %}v5-good{% elif m.status == 'invalid' %}v5-bad{% endif %}">{{ m.status }}</span></td><td>{{ m.cases }}</td><td>{{ m.pairs }}</td><td>{% if m.f1 != None %}{{ m.f1|floatformat:3 }}{% else %}—{% endif %}</td><td>{% if m.baseline_f1 != None %}{{ m.baseline_f1|floatformat:3 }}{% else %}—{% endif %}</td><td class="muted">{{ m.reason }}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty-table">Моделей ще немає. Спочатку підтверди тексти та мітки, потім виконай train_legal_ai.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel ai-alert"><h2>Як читати результати</h2><p>F1 обчислюється лише на наявній тестовій вибірці. Невеликі або зміщені вибірки не дозволяють робити широкі висновки про якість правового аналізу. Для МАН зберігай і порівнюй базові методи, метрики та обмеження.</p></section>
+{% endblock %}

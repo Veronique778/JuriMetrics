@@ -1,0 +1,45 @@
+/* JuriMetrics Research v7 — isolated, accessible extension. */
+.v7-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:1.2rem 0 1.5rem}
+.v7-stat{min-width:0;padding:1.5rem;border:1px solid var(--border-color,rgba(145,162,191,.22));border-radius:1.2rem;background:var(--surface,rgba(114,139,189,.07));display:flex;flex-direction:column;gap:.45rem}
+.v7-stat span,.v7-result span{font-size:.78rem;letter-spacing:.075em;text-transform:uppercase;opacity:.72}
+.v7-stat strong{font-size:clamp(2rem,4vw,3.1rem);line-height:1.15;font-variant-numeric:tabular-nums}
+.v7-stat small{opacity:.7}
+.v7-twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;margin:1.25rem 0}
+.v7-panel{min-width:0;padding:1.6rem}
+.v7-panel h2{margin:.4rem 0 .8rem}
+.v7-big-number{font-size:clamp(3rem,6vw,5rem);font-weight:750;letter-spacing:-.06em;line-height:1.15}
+.v7-details{margin:1.3rem 0;display:grid;gap:.55rem}
+.v7-details div{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid rgba(140,155,176,.19);padding:.7rem 0}
+.v7-details dt{opacity:.75}.v7-details dd{font-weight:750;margin:0;font-variant-numeric:tabular-nums}
+.v7-step{display:flex;gap:1rem;align-items:flex-start;margin:.9rem 0;line-height:1.5}
+.v7-step b{min-width:2rem;height:2rem;display:grid;place-items:center;border:1px solid rgba(118,164,231,.55);border-radius:.6rem;color:#7eaef7}
+.v7-defense-hero{background:linear-gradient(120deg,#111e3d,#1b294d 52%,#143b55);color:#f4f8ff;padding:clamp(1.5rem,4vw,3.8rem);border:1px solid #466080;border-radius:1.35rem;display:flex;align-items:center;justify-content:space-between;gap:2rem}
+.v7-defense-hero h2{font-size:clamp(1.9rem,4.5vw,3.4rem);line-height:1.12;max-width:670px;margin:.6rem 0}
+.v7-defense-hero p{max-width:650px;opacity:.85;line-height:1.7}
+.v7-light-label{font-size:.8rem;letter-spacing:.15em;color:#9bc4f9}
+.v7-hero-mark{font-size:clamp(6rem,17vw,13rem);font-weight:900;line-height:.8;opacity:.25;letter-spacing:-.1em}
+.v7-hero-mark span{color:#76daea}.v7-pill-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.8rem}
+.v7-pill-row span{border:1px solid #5b7792;color:#eaf1fc;padding:.5rem .85rem;border-radius:999px;font-size:.82rem}
+.v7-scenarios{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.3rem 0 2rem}
+.v7-scenarios a{display:inline-block;padding:.7rem 1rem;border-radius:.8rem;border:1px solid rgba(140,155,176,.45);text-decoration:none;color:inherit}
+.v7-scenarios a.is-active,.v7-scenarios a:hover{background:rgba(79,139,237,.15);border-color:#77b2fa}
+.v7-demo-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);gap:1.8rem;align-items:center}
+.v7-result-bar{display:flex;width:100%;height:85px;overflow:hidden;border-radius:1rem;background:#e3af79;color:#0e2030;font-weight:700}
+.v7-result-bar div{min-width:0;display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.v7-bar-a{background:#83c6ff}.v7-bar-b{background:#e5b075}
+.v7-result{border:1px solid rgba(140,155,176,.3);border-radius:1rem;padding:1.4rem;display:flex;flex-direction:column;gap:.9rem}
+.v7-result strong{font-size:clamp(2.6rem,4.5vw,4rem);font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+.v7-result progress{width:100%;height:12px;accent-color:#72b5ff}.v7-result small{opacity:.7}
+.v7-legend{display:flex;gap:1.4rem;margin:1.25rem 0;font-size:.86rem;flex-wrap:wrap}
+.v7-legend span{display:flex;align-items:center;gap:.5rem}.v7-legend i{width:.7rem;height:.7rem;border-radius:50%;display:inline-block}
+.v7-dot-a{background:#83c6ff}.v7-dot-b{background:#e5b075}
+.v7-vote-workspace{border-color:rgba(119,178,250,.45);box-shadow:0 10px 32px rgba(17,41,83,.08)}
+.v7-vote-workspace form{margin-top:1rem}
+@media(max-width:920px){.v7-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v7-twocol,.v7-demo-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.v7-stat-grid{grid-template-columns:1fr}.v7-panel{padding:1.05rem}.v7-defense-hero{padding:1.2rem}.v7-hero-mark{display:none}.v7-result-bar{height:65px}}
+@media(prefers-reduced-motion:reduce){.v7-scenarios a{transition:none}}
+
+/* Fixed percentage scenarios avoid inline styles under strict staff CSP. */
+.v7-scenario-consistent .v7-bar-a{width:90%}.v7-scenario-consistent .v7-bar-b{width:10%}
+.v7-scenario-mixed .v7-bar-a{width:55%}.v7-scenario-mixed .v7-bar-b{width:45%}
+.v7-scenario-balanced .v7-bar-a{width:50%}.v7-scenario-balanced .v7-bar-b{width:50%}

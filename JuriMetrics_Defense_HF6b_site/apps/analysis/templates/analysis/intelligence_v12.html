@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Legal Intelligence · JuriMetrics{% endblock %}
+{% block breadcrumb %}Legal Intelligence v12{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div>
+    <p class="v12-eyebrow">JURIMETRICS · RESEARCH ENGINE</p>
+    <h1>Legal Intelligence Engine</h1>
+    <p>Виділення текстових сигналів, суперечностей і згадок про покарання. Жоден витягнутий сигнал автоматично не вважається доведеним фактом.</p>
+  </div>
+</header>
+<div class="v12-alert">Дослідницький інструмент: текстові сигнали не замінюють аналіз доказів, правову кваліфікацію або експертну перевірку.</div>
+<section class="card panel v12-panel">
+  <h2>1. Вставте опис або частину рішення</h2>
+  <form method="post" class="v12-form">
+    {% csrf_token %}
+    <label for="v12-text">Текст першої справи</label>
+    <div data-suggest-root data-endpoint="{% url 'workspace:suggestions' %}" class="ux-search-input"><textarea id="v12-text" name="text" rows="8" maxlength="30000" required placeholder="Наприклад: водійка була твереза, збила пішохідку на переході; суд дав їй три роки...">{{ text }}</textarea><div class="ux-suggestion-list" role="listbox" aria-label="Можливі напрями" data-suggest-list hidden></div></div>
+    <label for="v12-compare">Другий опис для порівняння (необов’язково)</label>
+    <textarea id="v12-compare" name="compare_text" rows="5" maxlength="30000" placeholder="Інше рішення або переказ обставин...">{{ compare_text }}</textarea>
+    <button class="btn btn-primary" type="submit">Аналізувати текст</button>
+  </form>
+  {% if error %}<p class="v12-error" role="alert">{{ error }}</p>{% endif %}
+</section>
+{% if data %}
+<div class="v12-stack">
+  <section class="card panel v12-panel">
+    <h2>2. Розпізнані ознаки першого опису</h2>
+    {% if data.left.signal_flags %}
+      <table class="v12-table"><thead><tr><th>Ознака</th><th>Стан у тексті</th></tr></thead>
+      <tbody>{% for name, state in data.left.signal_flags.items %}<tr><td>{{ name }}</td><td><strong>{{ state }}</strong></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p>Явних ознак із контрольованого словника не знайдено.</p>{% endif %}
+    <h3>Згадки, які потрібно перевірити</h3>
+    {% if data.left.mentions %}
+      {% for hit in data.left.mentions %}<article class="v12-evidence"><strong>{{ hit.label }}</strong><span class="v12-tag">{{ hit.status }}</span><p>{{ hit.evidence }}</p></article>{% endfor %}
+    {% else %}<p>Сигнали цього типу не знайдено.</p>{% endif %}
+    {% if data.left.sentencing_mention %}
+       <p class="v12-outcome"><strong>Згадка про покарання:</strong> {{ data.left.sentencing_mention.years }} р. · <span>неперевірена згадка</span></p>
+       <blockquote>{{ data.left.sentencing_mention.evidence }}</blockquote>
+    {% else %}<p><strong>Покарання:</strong> надійного формулювання у тексті не знайдено.</p>{% endif %}
+    <h3>Застереження</h3>
+    <ul>{% for warning in data.left.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+  </section>
+
+  {% if corpus_info %}
+  <section class="card panel v12-panel">
+    <h2>3. Кандидати з доступних корпусів</h2>
+    <div class="v12-metrics">
+      <div class="card v12-metric"><span>Основний корпус</span><strong>{{ corpus_info.primary_total }}</strong></div>
+      <div class="card v12-metric"><span>Попередні картки</span><strong>{{ corpus_info.preliminary_total }}</strong></div>
+      <div class="card v12-metric"><span>Знайдені кандидати</span><strong>{{ corpus_info.found_total }}</strong></div>
+    </div>
+    <p class="v12-small">Це <strong>евристичний пошук</strong> за текстовими ознаками. Бал — допоміжний рейтинг, не ймовірність юридичної зіставності. Два корпуси показані окремо.</p>
+    {% if corpus_info.long_query_truncated %}<div class="v12-alert">Для пошуку використано перші 2400 символів запиту; повний текст залишився у витягуванні ознак.</div>{% endif %}
+    {% if corpus_info.primary_truncated or corpus_info.preliminary_truncated %}<div class="v12-alert">Переглянуто лише перші 5000 записів відповідного корпусу. Результати не є вичерпними.</div>{% endif %}
+    <h3>Основні судові рішення</h3>
+    {% for hit in candidates_primary %}
+      <article class="v12-evidence"><strong>Рішення #{{ hit.id }}</strong> <span class="v12-tag">{{ hit.status }}</span>
+        <p>{{ hit.reason }} · фактичний рейтинг {{ hit.score }}/100</p><p>{{ hit.excerpt }}</p>
+        <a href="{{ hit.url }}">Переглянути рішення</a></article>
+    {% empty %}<p>За введеним описом кандидати в основному корпусі не знайдені.</p>{% endfor %}
+    <h3>Попередні картки для експертної перевірки</h3>
+    {% for hit in candidates_preliminary %}
+      <article class="v12-evidence"><strong>Картка {{ hit.id }}</strong> <span class="v12-tag">{{ hit.status }}</span>
+        <p>{{ hit.reason }} · фактичний рейтинг {{ hit.score }}/100</p><p>{{ hit.excerpt }}</p>
+        {% if hit.url %}<a href="{{ hit.url }}" rel="noopener noreferrer">Перевірити посилання на ЄДРСР</a>{% else %}<small>Підтвердженого посилання немає</small>{% endif %}</article>
+    {% empty %}<p>Відповідних попередніх карток не знайдено.</p>{% endfor %}
+    {% if not corpus_info.primary_total and not corpus_info.preliminary_total %}
+      <p class="v12-error">Обидва корпуси порожні. Імпортуй підтверджені рішення через «Імпорт», або окремо додай демонстраційні записи для тестування.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if data.right %}
+  <section class="card panel v12-panel">
+    <h2>3. Порівняння двох описів</h2>
+    <div class="v12-alert">{{ data.comment }}</div>
+    <p><strong>Статус:</strong> потребує ручного юридичного зіставлення.</p>
+    {% if data.conflicts %}<h3>Можливі суперечності</h3><ul>{% for conflict in data.conflicts %}<li>{{ conflict }}</li>{% endfor %}</ul>{% endif %}
+    <h3>Однакові текстові стани</h3>
+    {% if data.common_text_signals %}<ul>{% for key, state in data.common_text_signals.items %}<li>{{ key }}: {{ state }}</li>{% endfor %}</ul>{% else %}<p>Достатньо однакових явних ознак не виявлено.</p>{% endif %}
+    <p>Лише в першому описі: {{ data.left_only|length }} · лише в другому: {{ data.right_only|length }}</p>
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Перевірка середовища · JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Безпека{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a href="{% url 'control_center:home' %}">← Центр керування</a><p class="eyebrow">SECURITY / ENVIRONMENT</p><h1>Стан безпеки<span class="headline-dot">.</span></h1><p class="muted">Це базова конфігураційна перевірка, не повноцінний аудит захищеності. Жодних паролів чи секретів тут немає.</p></div><span class="v5-state {% if ready_for_public %}v5-good{% else %}v5-bad{% endif %}">{% if ready_for_public %}Основні перевірки пройдено{% else %}Публічний запуск не рекомендовано{% endif %}</span></section>
+<section class="panel"><h2>Контрольні перевірки</h2>
+<div class="v5-check-list">{% for item in checks %}<div class="v5-check"><span class="v5-state {% if item.passed %}v5-good{% else %}v5-bad{% endif %}">{% if item.passed %}✓{% else %}!{% endif %}</span><div><strong>{{ item.name }}</strong>{% if not item.passed %}<p class="muted">{{ item.recommendation }}</p>{% endif %}</div></div>{% endfor %}</div>
+</section><section class="panel ai-alert"><h2>Публічний сервер</h2><p>Під час локальної розробки DEBUG може бути ввімкнений. Для розгортання на сервері обов'язкові HTTPS, секретний ключ, контроль доступу, резервне копіювання та окремий аудит. Результати перевіряйте командою <code>python manage.py check --deploy</code>.</p><p>Знімків навчання в робочій папці: {{ snapshot_count }}.</p></section>
+{% endblock %}

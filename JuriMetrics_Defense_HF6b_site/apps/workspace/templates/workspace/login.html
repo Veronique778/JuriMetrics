@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Вхід · JuriMetrics{% endblock %}
+{% block breadcrumb %}Обліковий запис / Вхід{% endblock %}
+{% block content %}
+<div class="ux-auth-layout"><section class="ux-auth-card">
+ <p class="eyebrow">ПЕРСОНАЛЬНИЙ ПРОСТІР</p><h1>З поверненням</h1>
+ <p class="muted">Увійдіть, щоб відновити пошуки, юриметричні запити та особисту історію.</p>
+ {% if form.non_field_errors %}<div class="ux-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+ <form method="post" class="ux-auth-form">{% csrf_token %}
+ {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+ {% for field in form %}<div class="ux-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+ <button class="primary-button ux-full" type="submit">Увійти до JuriMetrics</button>
+ </form><p class="ux-auth-foot">Ще немає облікового запису? <a href="{% url 'workspace:register' %}">Зареєструватися</a></p>
+</section><aside class="ux-auth-side"><span class="ux-orb">J.</span><h2>Дослідження залишаються з вами</h2><p>Історія пошуку, фільтри, повторення аналізу та обрані запити — в одному кабінеті.</p><p class="muted">Реєстрація локальна. Судові документи не відправляються на сторонні сервіси через кабінет.</p></aside></div>
+{% endblock %}

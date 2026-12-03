@@ -1,0 +1,61 @@
+{
+ "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
+ "python": "3.13.14 (main, Jul 18 2026, 17:02:37) [Clang 22.1.3 ]",
+ "cpu_count": 2,
+ "sizes": [
+  {
+   "n": 100,
+   "import_s": 0.43,
+   "import_ms_per_doc": 4.32,
+   "rss_peak_after_import_mb": 30.3,
+   "search_median_s": 0.0262,
+   "search_max_s": 0.0393,
+   "search_found": 100,
+   "ai_similar_median_s": 0.0351,
+   "ai_similar_max_s": 0.037,
+   "ai_strict_median_s": 0.0172,
+   "ai_strict_max_s": 0.018,
+   "strict_confirmed": 0,
+   "strict_candidates": 100,
+   "statistics_median_s": 0.0127,
+   "db_mb": 1.3,
+   "process_peak_rss_mb": 36.9
+  },
+  {
+   "n": 1000,
+   "import_s": 4.69,
+   "import_ms_per_doc": 4.69,
+   "rss_peak_after_import_mb": 38.4,
+   "search_median_s": 0.1352,
+   "search_max_s": 0.1453,
+   "search_found": 1000,
+   "ai_similar_median_s": 0.2521,
+   "ai_similar_max_s": 0.2591,
+   "ai_strict_median_s": 0.1106,
+   "ai_strict_max_s": 0.1415,
+   "strict_confirmed": 0,
+   "strict_candidates": 1000,
+   "statistics_median_s": 0.1479,
+   "db_mb": 12.3,
+   "process_peak_rss_mb": 89.8
+  },
+  {
+   "n": 10000,
+   "import_s": 70.26,
+   "import_ms_per_doc": 7.03,
+   "rss_peak_after_import_mb": 99.3,
+   "search_median_s": 0.5334,
+   "search_max_s": 0.6213,
+   "search_found": 3484,
+   "ai_similar_median_s": 2.043,
+   "ai_similar_max_s": 2.0675,
+   "ai_strict_median_s": 1.2979,
+   "ai_strict_max_s": 1.6661,
+   "strict_confirmed": 0,
+   "strict_candidates": 10000,
+   "statistics_median_s": 1.8691,
+   "db_mb": 122.3,
+   "process_peak_rss_mb": 589.3
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+# Mandatory dependencies for the offline desktop server.
+# Compiled ML dependencies and graphical shell are installed separately.
+-r requirements.txt
+waitress>=3.0,<4
+whitenoise>=6.8,<7

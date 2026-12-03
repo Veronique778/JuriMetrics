@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Стан JuriMetrics Desktop{% endblock %}
+{% block breadcrumb %}Стан програми{% endblock %}
+{% block content %}
+<section class="v16-status" aria-labelledby="v16-title">
+  <div class="v16-intro"><p class="v16-kicker">DESKTOP CONTROL CENTER</p><h1 id="v16-title">Стан JuriMetrics Desktop</h1><p>Це локальна програма. Дані вашого акаунта зберігаються на цьому комп’ютері й не синхронізуються з Android автоматично.</p></div>
+  <div class="v16-cards">
+    <article class="v16-stat"><span>Версія</span><strong>{{ status.version }}</strong><small>Windows Desktop</small></article>
+    <article class="v16-stat"><span>Java-аналітика</span><strong>{% if status.java_ready %}Доступна{% else %}Недоступна{% endif %}</strong><small>{% if status.java_ready %}Локальний сервіс відповідає{% else %}Перевірте Java 21 та JAR{% endif %}</small></article>
+    <article class="v16-stat"><span>Власна нейромережа</span><strong>{% if status.neural.ready %}Доступна{% else %}Статистичний baseline{% endif %}</strong><small>{{ status.neural.reason }}{% if status.neural.ready and not status.neural.scientific_ready %} Якість ще не підтверджено незалежним оцінюванням.{% endif %}</small></article>
+    <article class="v16-stat"><span>Моя історія</span><strong>{{ status.history_count }}</strong><small>Збережених дослідницьких дій у моєму акаунті</small></article>
+    {% if request.user.is_staff %}
+    <article class="v16-stat"><span>Цілісність SQLite</span><strong>{{ status.database_integrity }}</strong><small>Результат PRAGMA quick_check</small></article>
+    <article class="v16-stat"><span>Резервні копії</span><strong>{{ status.backup_count }}</strong><small>Копії зберігаються лише локально</small></article>
+    {% endif %}
+  </div>
+  <section class="v16-next" aria-labelledby="v16-steps"><h2 id="v16-steps">Як вирішити проблеми</h2>
+    <p>Закрийте програму перед діями з резервними копіями. Команди виконуються у PowerShell з папки вихідного проєкту.</p>
+    <div class="v16-command"><code>BACKUP_DESKTOP_V16_WINDOWS.bat</code><span>Створити узгоджену копію SQLite</span></div>
+    <div class="v16-command"><code>DIAGNOSE_DESKTOP_V16_WINDOWS.bat</code><span>Створити звіт без текстів справ та паролів</span></div>
+    <div class="v16-command"><code>RESTORE_DESKTOP_V16_WINDOWS.bat</code><span>Переглянути доступні копії та відновити вручну</span></div>
+    <p class="v16-note">Статистична аномалія в судовій практиці не доводить корупцію. Результати ШІ потребують перевірки за першоджерелами.</p>
+  </section>
+</section>
+{% endblock %}

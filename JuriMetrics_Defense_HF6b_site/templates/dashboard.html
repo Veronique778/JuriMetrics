@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}JuriMetrics — дослідження судової практики{% endblock %}
+{% block page_class %}jm-home{% endblock %}
+{% block content %}
+<section class="jm-hero" aria-labelledby="jm-hero-title">
+  <div class="jm-hero-copy">
+    <p class="jm-kicker">Судова практика України</p>
+    <h1 id="jm-hero-title">Досліджуйте<br>судову <em>практику</em></h1>
+    <p class="jm-hero-lead">Завантажте позовну заяву або знайдіть схожі справи в ЄДРСР. Звіряйте висновки з дослівними цитатами з рішень.</p>
+    <div class="jm-hero-actions">
+      <a class="jm-button jm-button-gold" href="{% url 'legal_ai:claim_report' %}">Аналізувати PDF <span aria-hidden="true">↗</span></a>
+      <a class="jm-button jm-button-outline" href="#case-search">Знайти рішення <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <div class="jm-hero-visual" aria-hidden="true"></div>
+</section>
+<section class="jm-corpus-bar" aria-label="Корпус судових рішень">
+  <div><strong>{{ decision_count|stringformat:"s"|cut:"," }}</strong><span>рішень у корпусі ЄДРСР</span></div>
+  <a href="{% url 'data-sources' %}">Переглянути джерела <span aria-hidden="true">↗</span></a>
+</section>
+<section class="jm-search-section" id="case-search" aria-labelledby="case-search-title">
+  <div class="jm-search-main">
+    <h2 id="case-search-title">Знайти судові рішення</h2>
+    <form action="{% url 'decision-search' %}" method="get" class="jm-search-form">
+      <div data-suggest-root data-endpoint="{% url 'workspace:suggestions' %}" class="jm-search-input">
+        <label for="ux-dashboard-q">Опишіть ситуацію або введіть номер справи</label>
+        <textarea id="ux-dashboard-q" name="q" rows="2" maxlength="2000" placeholder="Наприклад, стягнення аліментів" required></textarea>
+        <div data-suggest-list class="ux-suggestion-list" role="listbox" aria-label="Підказки тематики" hidden></div>
+      </div>
+      <button type="submit" class="jm-button jm-button-navy">Знайти рішення <span aria-hidden="true">↗</span></button>
+    </form>
+    <div class="jm-search-links">
+      <a href="{% url 'decision-search' %}?mode=number">За номером справи</a>
+      <a href="{% url 'decision-search' %}?mode=features">За ознаками</a>
+      {% if request.user.is_authenticated %}<a href="{% url 'workspace:history' %}">Моя історія</a>{% endif %}
+    </div>
+  </div>
+  <aside class="jm-search-related">
+    <h3>Юриметрія</h3>
+    <p>Порівняйте результати схожих справ і оцініть невизначеність судової практики.</p>
+    <a href="{% url 'quick-jurimetry-v17' %}">Перейти до аналізу <span aria-hidden="true">↗</span></a>
+  </aside>
+</section>
+<details class="panel jm-corpus-details"><summary>Показники корпусу</summary>
+<section class="metrics" aria-label="Показники корпусу">
+    <article class="metric-card"><span class="metric-label">Справи</span><strong class="metric-value">{{ case_count }}</strong><span class="metric-note">Окремі записи справ</span></article>
+    <article class="metric-card"><span class="metric-label">Судові рішення</span><strong class="metric-value">{{ decision_count }}</strong><span class="metric-note">Основний корпус для пошуку й аналізу</span></article>
+    <article class="metric-card"><span class="metric-label">Попередні анотації</span><strong class="metric-value">{{ preliminary_count }}</strong><span class="metric-note"><a href="{% url 'decision-search' %}#preliminary-results">Окремі картки, які ще потребують перевірки</a></span></article>
+    <article class="metric-card"><span class="metric-label">Джерела даних</span><strong class="metric-value">{{ source_count }}</strong><span class="metric-note">Зокрема, позначені синтетичні набори</span></article>
+    <article class="metric-card"><span class="metric-label">Завершені аналізи</span><strong class="metric-value">{{ analysis_count }}</strong><span class="metric-note">Збережені відтворювані запуски</span></article>
+    <article class="metric-card"><span class="metric-label">Суди в корпусі</span><strong class="metric-value">{{ court_count }}</strong><span class="metric-note">Унікальні непорожні назви судів</span></article>
+    <article class="metric-card"><span class="metric-label">Повнота метаданих</span><strong class="metric-value">{% if average_completeness == None %}—{% else %}{{ average_completeness }}%{% endif %}</strong><span class="metric-note"><a href="{% url 'data-quality' %}">Переглянути якість даних</a></span></article>
+    <article class="metric-card"><span class="metric-label">Потенційні розбіжності</span><strong class="metric-value">{% if candidate_count == None %}—{% else %}{{ candidate_count }}{% endif %}</strong><span class="metric-note">{% if candidate_count == None %}Недостатньо даних: аналізів ще немає{% else %}У 100 останніх завершених запусках{% endif %}</span></article>
+</section>
+{% if not has_decisions %}
+<section class="panel empty-state">
+    <h2>Корпус поки порожній</h2>
+    <p>Основний корпус для юриметричного аналізу поки порожній. {% if preliminary_count %}Але в лабораторії є {{ preliminary_count }} попередніх карток: їх можна знайти в окремій видачі пошуку, не вважаючи перевіреними судовими рішеннями.{% else %}Імпортуйте CSV або JSON із дозволеного джерела або додайте попередні картки через розділ пошуку.{% endif %}</p>
+    <a class="secondary-button" href="{% url 'decision-search' %}">Перейти до пошуку кандидатів</a>
+    {% if request.user.is_staff %}<a class="secondary-button" href="{% url 'decision-import' %}">Перейти до імпорту</a>{% else %}<a class="secondary-button" href="{% url 'data-sources' %}">Переглянути формат даних</a>{% endif %}
+</section>
+{% else %}
+<section class="content-grid">
+    <article class="panel">
+        <h2>Розподіл збережених результатів</h2>
+        <p class="muted">Кількість записів за початковою категорією результату.</p>
+        {% if outcome_counts %}
+            {% for item in outcome_counts %}
+            <div class="bar-row"><span>{{ item.outcome }}</span><strong>{{ item.count }}</strong><progress max="{{ decision_count }}" value="{{ item.count }}" aria-label="{{ item.outcome }}: {{ item.count }}"></progress></div>
+            {% endfor %}
+        {% else %}<p class="empty-inline">У записах ще не вказано результатів.</p>{% endif %}
+    </article>
+    <article class="panel">
+        <h2>Кількість рішень за роками</h2>
+        <p class="muted">Лише записи з відомою датою рішення.</p>
+        {% if year_counts %}
+            {% for item in year_counts %}
+            <div class="bar-row"><span>{{ item.year }}</span><strong>{{ item.count }}</strong><progress max="{{ decision_count }}" value="{{ item.count }}" aria-label="{{ item.year }}: {{ item.count }}"></progress></div>
+            {% endfor %}
+        {% else %}<p class="empty-inline">Недостатньо даних про дати для побудови тренду.</p>{% endif %}
+    </article>
+</section>
+<section class="panel table-panel">
+    <div class="section-heading"><div><h2>Останні рішення</h2><p class="muted">Перейдіть до картки, щоб переглянути першоджерело та метадані.</p></div><a href="{% url 'decision-search' %}">Усі рішення</a></div>
+    <div class="table-scroll"><table><thead><tr><th>Справа</th><th>Стаття</th><th>Дата</th><th>Суд</th><th>Результат</th></tr></thead><tbody>
+    {% for decision in recent_decisions %}
+    <tr><td><a href="{% url 'decision-detail' decision.pk %}">{{ decision.case_number }}</a></td><td>{{ decision.article }}{% if decision.article_part %}, ч. {{ decision.article_part }}{% endif %}</td><td>{{ decision.decision_date|default:"—" }}</td><td>{{ decision.court_name|default:"—" }}</td><td>{{ decision.outcome|default:"Не вказано" }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% endif %}
+<p class="dataset-note">
+    {% if latest_import %}Останній імпорт: {{ latest_import.imported_at|date:"d.m.Y H:i" }} · {{ latest_import.source }} · {{ latest_import.accepted_count }} прийнято, {{ latest_import.rejected_count }} відхилено, {{ latest_import.duplicate_count }} дублікатів.{% else %}Джерело та покриття залежать від завантажених наборів; система не заявляє про повноту ЄДРСР.{% endif %}
+</p>
+</details>
+{% endblock %}

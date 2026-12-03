@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Пошук за змістом · JuriMetrics v10.1{% endblock %}
+{% block breadcrumb %}AI / Семантичний пошук{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">JURIMETRICS AI · v10.1</p><h1>Пошук за змістом</h1>
+<p class="muted">Опишіть факти звичайними словами. Локальна модель E5 (якщо встановлена) шукає за значенням, а без неї працює лексичний індекс. Рішення ніколи не вигадуються.</p></div>
+<a class="secondary-button" href="{% url 'legal_ai:index' %}">Черга розмітки</a></section>
+<section class="panel v10-panel">
+<form method="post" class="v10-form">{% csrf_token %}
+<label class="v10-wide">Обставини події (не висновок суду)
+<textarea rows="5" name="query" maxlength="4000" required placeholder="Наприклад: водій наїхав на пішохода, потерпіла отримала травми">{{ semantic_query }}</textarea></label>
+<label>Корпус <select name="scope"><option value="verified" {% if semantic_scope == 'verified' %}selected{% endif %}>Лише підтверджені першоджерела</option><option value="preliminary" {% if semantic_scope == 'preliminary' %}selected{% endif %}>Попередні неперевірені картки</option><option value="synthetic" {% if semantic_scope == 'synthetic' %}selected{% endif %}>Навчальна демонстрація (ВИГАДАНІ)</option></select></label>
+<label>Стаття (за наявності) <input name="article" maxlength="50" value="{{ semantic_article }}" placeholder="130"></label>
+<label>Частина (за наявності) <input name="part" maxlength="30" value="{{ semantic_part }}" placeholder="1"></label>
+<div class="v10-wide"><button type="submit">Знайти схожі обставини</button></div>
+</form>
+<p class="muted">Спочатку адміністратор створює індекс командою <code>python manage.py ai_build_index_v10 --scope preliminary --backend lexical</code>. Для E5 потрібна окремо встановлена локальна модель. Дані не надсилаються зовнішньому API. Для прикладів зі сленгом виберіть демонстраційний корпус; він не є судовими рішеннями.</p>
+</section>
+{% if semantic_error %}<section class="panel"><p class="v10-warning">{{ semantic_error }}</p><p class="muted">Якщо індекс застарів — перебудуйте його; якщо нема перевірених справ — оберіть окремий попередній корпус.</p></section>{% endif %}
+{% if semantic_result %}
+<section class="panel"><h2>Результати: {{ semantic_result.hits|length }}</h2>
+<p class="muted">Метод: {{ semantic_result.backend }} · Корпус: {{ semantic_result.scope }} · Проіндексовано: {{ semantic_result.indexed }}. {{ semantic_result.warning }}</p>
+{% if semantic_result.query_diagnostics %}
+<p><strong>Розпізнані теми:</strong>
+{% if semantic_result.query_diagnostics.concepts %}{{ semantic_result.query_diagnostics.concepts|join:', ' }}{% else %}не визначено; пошук за словами{% endif %}.
+{% if semantic_result.query_diagnostics.has_negation %}<strong>Увага:</strong> заперечення у запиті — позитивні збіги можуть бути виключені.{% endif %}
+</p>
+{% endif %}
+{% for item in semantic_result.hits %}
+<article class="v10-result"><div class="v10-result-top"><strong>{{ item.id }}</strong><span>Бал пошукового збігу: {{ item.score|floatformat:3 }}</span></div>
+<p>{{ item.facts_excerpt }}</p>
+{% if item.score_components %}
+<p class="muted">Текстова схожість: {{ item.score_components.lexical|floatformat:3 }}
+{% if item.score_components.semantic != None %} · Embeddings: {{ item.score_components.semantic|floatformat:3 }}{% endif %}
+{% if item.score_components.concepts %} · Виявлені теми: {{ item.score_components.concepts|join:', ' }}{% endif %}</p>
+{% endif %}
+<p class="muted">Стаття {{ item.article|default:'невідома' }} · частина {{ item.part|default:'невідома' }}{% if item.matched_terms %} · Збіг слів: {{ item.matched_terms|join:', ' }}{% endif %}</p>
+{% for flag in item.flags %}<p class="v10-warning">{{ flag }}</p>{% endfor %}
+{% if item.source_url %}<a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Оригінал у ЄДРСР</a>{% else %}<span class="muted">Немає підтвердженого посилання</span>{% endif %}
+</article>{% empty %}<p class="muted">У цьому корпусі немає відповідних кандидатів. Це не означає, що таких судових рішень не існує.</p>{% endfor %}
+</section>{% endif %}
+{% endblock %}

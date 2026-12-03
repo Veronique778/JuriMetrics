@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ decision.case_number }} — JuriMetrics{% endblock %}
+{% block breadcrumb %}Картка рішення{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">КАРТКА РІШЕННЯ</p><h1>{{ decision.case_number }}</h1><p class="muted">{{ decision.article }}{% if decision.article_part %}, частина {{ decision.article_part }}{% endif %}</p>
+        {% if return_url %}<a class="text-link" href="{{ return_url }}">Назад до результатів</a>{% else %}<a class="text-link" href="{% url 'decision-search' %}">До пошуку</a>{% endif %}
+    </div>
+    <a class="secondary-button" href="{% url 'analysis' %}?article={{ decision.article|urlencode }}{% if decision.article_part %}&amp;article_part={{ decision.article_part|urlencode }}{% endif %}">Аналізувати цю статтю</a>
+</section>
+{% if request.user.is_authenticated %}<form method="post" action="{% url 'workspace:save-case' decision.pk %}" class="panel">{% csrf_token %}<button type="submit" class="secondary-button">★ Зберегти справу в моє обране</button><small>Усі рішення з цим номером залишаться доступними через точний пошук.</small></form>{% endif %}
+<section class="detail-grid">
+    <article class="panel"><h2>Метадані</h2><dl class="metadata">
+        <dt>Номер справи</dt><dd>{{ decision.case_number }}</dd>
+        <dt>Стаття / частина</dt><dd>{{ decision.article }}{% if decision.article_part %} / {{ decision.article_part }}{% endif %}</dd>
+        <dt>Категорія</dt><dd>{{ decision.category|default:"Не вказано" }}</dd>
+        <dt>Дата рішення</dt><dd>{{ decision.decision_date|default:"Не вказано" }}</dd>
+        <dt>Суд</dt><dd>{{ decision.court_name|default:"Не вказано" }}</dd>
+        <dt>Суддя</dt><dd>{{ decision.judge_name|default:"Не вказано" }}</dd>
+        <dt>Процесуальний контекст</dt><dd>{{ decision.procedural_context|default:"Не вказано" }}</dd>
+        <dt>Результат</dt><dd>{{ decision.outcome|default:"Не вказано" }}</dd>
+        <dt>Перевірка</dt><dd>{{ decision.get_verification_status_display }}</dd>
+        <dt>Зв'язана справа</dt><dd>{% if decision.court_case %}<a href="{% url 'case-detail' decision.court_case.pk %}">{{ decision.court_case.case_number }}</a>{% else %}Не пов'язано: підтверджений зв'язок відсутній{% endif %}</dd>
+        <dt>Повнота метаданих</dt><dd>{{ decision.completeness_percent }}% заповнених полів</dd>
+    </dl></article>
+    <article class="panel"><h2>Походження даних</h2>
+        <p><strong>Джерело:</strong> {% if decision.source %}{{ decision.source.name }}{% else %}Не вказано{% endif %}</p>
+        {% if decision.source.is_synthetic %}<p class="notice">Цей запис належить до синтетичного демонстраційного набору, а не до автентичного судового рішення.</p>{% endif %}
+        <p><strong>Ідентифікатор джерела:</strong> {{ decision.source_identifier|default:"Не вказано" }}</p>
+        <p><strong>Імпортовано:</strong> {{ decision.imported_at|default:"Не зафіксовано" }}</p>
+        <p><strong>Пакет імпорту:</strong> {% if decision.import_batch %}{% if request.user.is_staff %}<a href="{% url 'import-history' %}">№{{ decision.import_batch.pk }} · {{ decision.import_batch.original_filename|default:decision.import_batch.get_import_format_display }}</a>{% else %}№{{ decision.import_batch.pk }}{% endif %}{% else %}Не зафіксовано{% endif %}</p>
+        {% if decision.source_url %}<p><a href="{{ decision.source_url }}" target="_blank" rel="noopener noreferrer">Відкрити оригінальне джерело</a></p>{% else %}<p class="muted">Посилання на першоджерело відсутнє.</p>{% endif %}
+    </article>
+</section>
+{% if decision.features %}
+<section class="panel"><h2>Структуровані ознаки</h2><dl class="metadata">
+    {% for key, value in decision.features.items %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}
+</dl></section>
+{% endif %}
+{% if decision.circumstances %}<section class="panel"><h2>Обставини</h2><p class="prose">{{ decision.circumstances }}</p></section>{% endif %}
+{% if decision.full_text %}<details class="panel"><summary>Збережений текст рішення</summary><pre class="prose">{{ decision.full_text }}</pre></details>{% endif %}
+{% endblock %}

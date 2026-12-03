@@ -1,0 +1,5 @@
+# Prebuilt Windows x64 wheels exist for standard CPython 3.13.
+# Do not compile NumPy/SciPy/scikit-learn from source.
+numpy==2.3.5
+scipy==1.16.3
+scikit-learn==1.7.2

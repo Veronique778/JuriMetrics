@@ -1,0 +1,26 @@
+/* V8.1 plain-language jurimetric discovery; no third-party fonts, scripts, or CDN. */
+.v81-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 20px;padding:21px 23px;border:1px solid rgba(102,159,248,.34);border-radius:16px;background:linear-gradient(115deg,rgba(69,117,220,.15),rgba(29,162,166,.05))}
+.v81-intro h2{font-size:clamp(1.12rem,2vw,1.42rem);margin:5px 0 9px}
+.v81-intro p:not(.eyebrow){max-width:790px;margin:0;color:var(--muted);line-height:1.65}
+.v81-intro a{flex-shrink:0;text-align:center}
+.v81-wide{grid-column:1/-1;display:flex;flex-direction:column;gap:9px}
+.v81-wide label{font-size:14px;font-weight:750;color:var(--text)}
+.v81-wide .v81-natural-input{width:100%;min-height:130px;resize:vertical;font-size:15px;line-height:1.65}
+.v81-wide p{margin:0 0 6px!important;font-size:12px}
+.v81-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0 18px}
+.v81-signals>div{border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:15px;min-width:0}
+.v81-signals small{display:block;color:var(--muted);margin-bottom:10px}
+.v81-signals strong{display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.4}
+.v81-note{font-size:12px;margin:5px 0}
+.v81-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.v81-result-card{border:1px solid var(--border);border-radius:14px;background:rgba(100,137,217,.05);padding:18px;min-width:0}
+.v81-result-card p{line-height:1.65;margin:11px 0}
+.v81-result-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.v81-result-top label{display:inline-flex;align-items:center;gap:9px;cursor:pointer}
+.v81-result-top input{width:18px;height:18px;accent-color:var(--accent)}
+.v81-tag{font-size:11px;border-radius:100px;padding:4px 9px;background:rgba(211,156,68,.15);border:1px solid rgba(211,156,68,.3);color:var(--text)}
+.v81-meta{font-size:12px;color:var(--muted)}
+.v81-match{font-size:12px;color:var(--muted)}
+.v81-compare-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:19px}
+@media(max-width:960px){.v81-intro{flex-direction:column;align-items:flex-start}.v81-signals{grid-template-columns:1fr 1fr}.v81-result-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.v81-signals{grid-template-columns:1fr}.v81-intro{padding:16px}.v81-result-card{padding:14px}.v81-compare-actions button{width:100%}}

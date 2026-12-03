@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Готовність до навчання · подвійна розмітка · JuriMetrics{% endblock %}
+{% block breadcrumb %}AI / готовність до навчання{% endblock %}
+{% block content %}
+<p class="v102-quality-link"><a class="secondary-button" href="{% url 'legal_ai:quality_lab' %}">Операційна перевірка джерел →</a></p>
+<section class="page-heading"><div><a href="{% url 'legal_ai:index' %}">← До черги розмітки</a>
+<p class="eyebrow">RESEARCH QUALITY GATE</p><h1>Готовність до навчання · подвійна розмітка нейромережі</h1>
+<p class="muted">Сторінка лише читає стан бази. Вона не верифікує судові рішення автоматично й не запускає навчання.</p></div>
+{% if diagnosis.ready %}<span class="tag">Технічний розподіл можливий</span>{% else %}<span class="tag">Потрібні перевірені дані</span>{% endif %}</section>
+<section class="metrics" aria-label="Підготовка набору">
+<article class="metric-card"><span class="metric-label">Рішень у базі</span><strong class="metric-value">{{ stats.cases }}</strong></article>
+<article class="metric-card"><span class="metric-label">Перевірених карток</span><strong class="metric-value">{{ stats.training_ready_cases }}</strong></article>
+<article class="metric-card"><span class="metric-label">Актуальних експертних міток</span><strong class="metric-value">{{ stats.current_reviews }}</strong></article>
+<article class="metric-card"><span class="metric-label">Пар із незалежною узгодженою оцінкою</span><strong class="metric-value">{{ stats.training_ready_pairs }}</strong></article>
+<article class="metric-card"><span class="metric-label">Незалежних проваджень</span><strong class="metric-value">{{ diagnosis.groups }}</strong></article>
+</section>
+<section class="panel ai-alert"><h2>Що не дозволяє почати навчання</h2>
+{% if diagnosis.blockers %}<ul>{% for line in diagnosis.blockers %}<li class="ai-warning">{{ line }}</li>{% endfor %}</ul>{% else %}<p class="ai-yes">Формальні умови розподілу виконано. Юридична достовірність усе одно потребує зовнішньої перевірки.</p>{% endif %}
+{% if diagnosis.warnings %}<h3>Застереження щодо наукової якості</h3><ul>{% for line in diagnosis.warnings %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+<p>Пари між різними групами train/validation/test не використовуються для навчання чи оцінювання — це запобігає витоку пов'язаних рішень.</p></section>
+<section class="panel"><h2>Показники розподілу за провадженнями</h2>
+<div class="table-scroll"><table><thead><tr><th>Вибірка</th><th>Мітка 0</th><th>Мітка 1</th><th>Разом</th></tr></thead><tbody>
+{% for key, item in diagnosis.split_sizes.items %}<tr><td>{{ key }}</td><td>{{ item.0 }}</td><td>{{ item.1 }}</td><td>{{ item.total }}</td></tr>{% endfor %}
+</tbody></table></div><p class="muted">Відкинуто пар, які перетинають вибірки: {{ diagnosis.discarded_cross_partition_pairs }}. Це діагностика для фіксованого seed=42.</p></section>
+<section class="panel"><h2>Де бракує даних у картках</h2>
+{% if missing %}<div class="table-scroll"><table><thead><tr><th>Ознака</th><th>Кількість карток</th></tr></thead><tbody>{% for name,n in missing %}<tr><td>{{ name }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Відсутні поля не виявлені.</p>{% endif %}
+</section>
+<section class="panel"><h2>Як навчати на перевірених даних</h2>
+<ol><li><a href="{% url 'legal_ai:index' %}">Відкрий чергу</a> й звір оригінали кожної справи.</li>
+<li>Розміть пари двома класами, додай правове пояснення.</li>
+<li>Перевір діагностику: <code>python manage.py ai_preflight</code>.</li>
+<li>Якщо статус готовий, у терміналі виконай:<pre><code>python manage.py export_legal_ai
+python -m pip install --only-binary=:all: -r requirements-custom-ai.txt
+python manage.py ai_prepare_dataset
+python manage.py train_legal_ai --epochs 40 --seed 42</code></pre></li></ol>
+<p class="muted">Не запускай навчання на синтетичних або неперевірених судових рішеннях. Бал моделі не є доказом корупції, помилки судді або юридичної правоти сторони.</p>
+{% if model_available %}<p class="ai-yes">Локальну навчену модель знайдено. Її можна перевіряти на сторінках пар.</p>{% endif %}
+</section>
+{% endblock %}

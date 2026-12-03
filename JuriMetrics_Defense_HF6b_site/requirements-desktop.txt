@@ -1,0 +1,5 @@
+# Complete optional desktop stack. For normal users run START_JURIMETRICS.bat:
+# that installer stages these components and retains browser fallback if needed.
+-r requirements-desktop-core-v17_1.txt
+-r requirements-desktop-ml-v17_1.txt
+-r requirements-desktop-gui-v17_1.txt

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Мої дослідження — JuriMetrics{% endblock %}
+{% block breadcrumb %}Мої дослідження{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">ДОСЛІДНИЦЬКИЙ WORKBENCH</p><h1>Мої дослідження</h1><p class="muted">Конфігурації доступні лише їхнім власникам. Завершені запуски зберігають знімок входу та контрольний SHA-256.</p></div>
+    <a class="primary-button" href="{% url 'research-project-create' %}">Створити дослідження</a>
+</section>
+{% if projects %}
+    {% for project in projects %}
+    <article class="panel">
+        <div class="section-heading"><div><h2><a href="{% url 'research-project-detail' project.pk %}">{{ project.title }}</a></h2><p class="muted">{{ project.legal_topic|default:project.article|default:"Тему не вказано" }} · оновлено {{ project.updated_at|date:"d.m.Y H:i" }}</p></div><span class="badge">{{ project.analysis_runs.count }} запусків</span></div>
+        {% if project.research_question %}<p>{{ project.research_question }}</p>{% endif %}
+    </article>
+    {% endfor %}
+{% else %}
+<section class="panel empty-state"><h2>Досліджень ще немає</h2><p>Створіть дослідницьке питання та збережіть фільтри й параметри, щоб не вводити їх щоразу.</p><a class="primary-button" href="{% url 'research-project-create' %}">Створити дослідження</a></section>
+{% endif %}
+{% endblock %}

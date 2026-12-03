@@ -1,0 +1,18 @@
+/* Accessible compact dashboard; scoped, no effect on research computations. */
+.v16-status {max-width:1100px;margin:0 auto;color:var(--text,#e7eef9)}
+.v16-intro {padding:clamp(18px,3vw,34px);border:1px solid var(--border,#263448);border-radius:22px;background:var(--panel,#162235);margin-bottom:22px}
+.v16-intro h1{font-size:clamp(24px,3.8vw,38px);line-height:1.2;margin:8px 0 12px}
+.v16-intro p{max-width:65ch;line-height:1.65;color:var(--muted,#adbbce)}
+.v16-kicker{font-size:11px;font-weight:800;letter-spacing:.13em;color:#64bdcf!important}
+.v16-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:13px}
+.v16-stat{padding:22px;min-width:0;background:var(--panel,#162235);border:1px solid var(--border,#263448);border-radius:17px;display:flex;flex-direction:column;gap:11px}
+.v16-stat>span{font-size:12px;color:var(--muted,#adbbce)}.v16-stat strong{font-size:clamp(19px,2.7vw,26px);overflow-wrap:anywhere}.v16-stat small{font-size:12px;line-height:1.5;color:var(--muted,#adbbce)}
+.v16-next{margin-top:23px;padding:clamp(18px,3vw,30px);background:var(--panel,#162235);border-radius:20px;border:1px solid var(--border,#263448)}
+.v16-next p{line-height:1.7}.v16-command{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid var(--border,#263448);align-items:center}
+.v16-command code{font-size:12px;background:var(--panel-2,#1d2e44);padding:7px 9px;border-radius:8px;overflow-wrap:anywhere}.v16-command span{color:var(--muted,#adbbce);font-size:12px}
+.v16-note{font-size:12px;color:var(--muted,#adbbce)}
+button,a,input,select,textarea{touch-action:manipulation}button, .ux-action,.nav-link{min-height:40px}
+:focus-visible{outline:3px solid #72bade!important;outline-offset:3px}
+@media(max-width:640px){.v16-status{padding-bottom:env(safe-area-inset-bottom)}.v16-command{flex-direction:column;align-items:flex-start}.v16-stat{padding:18px}.v16-next{margin-bottom:60px}input,textarea,select{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){.v16-status *, .v16-status *:before,.v16-status *:after{animation:none!important;transition:none!important}}
+.v16-history-import{display:grid;gap:10px;margin:14px 0;border:1px solid var(--ux-line,#334155);border-radius:12px;padding:14px}.v16-history-import label{font-weight:700;font-size:13px}.v16-history-import input{max-width:100%;font-size:13px}.v16-history-import small{line-height:1.5;color:var(--muted,#aebbd0)}

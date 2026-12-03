@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Перевірка джерела {{ record.case_id }} · JuriMetrics{% endblock %}
+{% block breadcrumb %}AI / перевірка джерела{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a href="{% url 'legal_ai:index' %}">← До черги розмітки</a>
+ <p class="eyebrow">ПІДТВЕРДЖЕННЯ ПЕРШОДЖЕРЕЛА</p><h1>Рішення {{ record.case_id }}</h1>
+ <p class="muted">Спочатку прочитай оригінал. Зберегти чернетку можна без підтвердження.</p></div>
+ {% if record.safe_source_url %}<a class="secondary-button" href="{{ record.safe_source_url }}" target="_blank" rel="noopener noreferrer">Відкрити ЄДРСР ↗</a>{% endif %}</section>
+<section class="panel ai-alert"><h2>Важливо для наукової достовірності</h2>
+<p>Позначка «Підтверджено» — лише особисте засвідчення перевіряльника після читання оригіналу. Програма не може підтвердити реальність рішення за самим URL. Для навчання необхідні повний текст, окремо виписані юридично значущі факти <b>без резолютивної частини</b>, застосовна редакція закону та номер провадження.</p>
+{% if gaps %}<p class="ai-warning">Ще бракує: {{ gaps|join:", " }}</p>{% else %}<p class="ai-yes">Формальні умови виконано (достовірність залежить від експертної перевірки).</p>{% endif %}</section>
+<section class="panel">
+<form method="post" enctype="multipart/form-data" class="form-grid ai-record-form">{% csrf_token %}
+{{ form.non_field_errors }}
+{{ form.review_token }}
+{% for field in form %}{% if not field.is_hidden %}
+ <p class="{% if field.name == 'text' or field.name == 'facts' or field.name == 'verification_note' or field.name == 'procedure' or field.name == 'attest' or field.name == 'text_file' %}ai-span{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}{{ field.errors }}
+  {% if field.name == 'case_number' %}<small class="muted">Для номера провадження автоматично формується група поділу навчальної/тестової вибірки.</small>{% endif %}
+  {% if field.name == 'text_file' %}<small class="muted">Файл не відправляється до зовнішніх сервісів; імпорт сам по собі не підтверджує першоджерело.</small>{% endif %}
+  {% if field.name == 'facts' %}<small class="muted">Не включай підсумок суду чи санкцію до ознак схожості.</small>{% endif %}
+ </p>
+{% endif %}{% endfor %}
+<div class="form-actions"><button type="submit">Зберегти картку</button><span class="muted">Без позначки засвідчення зміни залишаться чернеткою та скасують попередню верифікацію.</span></div>
+</form></section>
+{% endblock %}

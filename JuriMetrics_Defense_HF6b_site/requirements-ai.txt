@@ -1,0 +1,6 @@
+# Optional; do NOT need to install to open the website and review decisions.
+# Install for training the PyTorch model after verifying the corpus.
+numpy>=1.26,<3
+scipy>=1.13,<2
+scikit-learn>=1.5,<2
+torch>=2.5,<3

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Пошук схожих справ · JuriMetrics{% endblock %}
+{% block breadcrumb %}Розумний пошук{% endblock %}
+{% block content %}
+<script src="{% static 'js/custom_search.js' %}" defer></script>
+<div class="qm-wrap">
+  <section class="qm-hero">
+    <span class="qm-kicker">JURIMETRICS / ПОШУК І АНАЛІЗ</span>
+    <h1>JuriMetrics — Аналіз судової практики</h1>
+    <p>Просто напиши, що сталося, або обери ознаки. Система шукає лише в доступній їй базі — і пояснює результати.</p>
+    <div class="qm-actions"><a href="{% url 'quick-jurimetry-v17' %}" class="qm-ghost">Перейти до юриметрії ↗</a> <a href="{% url 'workspace:history' %}" class="qm-ghost">Моя історія ↗</a></div>
+  </section>
+  <section class="qm-box" aria-label="Пошук">
+    <div class="qm-actions" role="navigation" aria-label="Режим пошуку"><a href="{% url 'decision-search' %}?mode=description" class="qm-ghost">Описати ситуацію</a><a href="{% url 'decision-search' %}?mode=features" class="qm-ghost">Пошук за ознаками</a><a href="{% url 'decision-search' %}?mode=number" class="qm-ghost">Швидко за номером справи</a></div>
+    <form action="{% url 'decision-search' %}" method="get" class="qm-form" data-custom-search>
+      <input type="hidden" name="mode" value="{{ mode }}">
+      {% if mode == 'number' %}<div class="qm-field">{{ form.case_number.label_tag }}{{ form.case_number }}{{ form.case_number.errors }}<p>Точний номер справи. Пошук перевіряє всю базу, включно з картками без тексту.</p></div>{% else %}
+      {% if mode != 'features' %}<div class="qm-field qm-free" data-suggest-root data-endpoint="{% url 'workspace:suggestions' %}">
+        <div class="qm-field-top"><label for="{{ form.q.id_for_label }}">Опиши ситуацію своїми словами</label><span>Українська · довільний текст</span></div>
+        {{ form.q }}{{ form.q.errors }}
+        <div class="ux-suggestion-list" role="listbox" aria-label="Підказки" data-suggest-list hidden></div>
+        <p class="qm-helper">Наприклад: «шахрай обманом отримав гроші» або «водійка наїхала на пішохода»</p>
+        <div class="qm-actions"><a class="qm-ghost" href="{% url 'decision-search' %}?q=шахрай+заволодів+грошима+шляхом+обману">Шахрайство</a><a class="qm-ghost" href="{% url 'decision-search' %}?q=водійка+наїхала+на+пішохода">Наїзд на пішохода</a><a class="qm-ghost" href="{% url 'decision-search' %}?article=130">Стаття 130</a><a class="qm-ghost" href="{% url 'decision-search' %}?q=шахрай+гроші&amp;demo=1">Тест без бази</a></div>
+      </div>
+      {% endif %}<div class="qm-subgrid"><div class="qm-field"><label for="{{ form.event.id_for_label }}">Що сталося? <small>необов'язково</small></label>
+        {{ form.event }}{{ form.event.errors }}</div>
+        <div class="qm-field"><label for="{{ form.article.id_for_label }}">Стаття <small>якщо знаєш</small></label>{{ form.article }}{{ form.article.errors }}</div>
+      </div>
+      <details class="qm-more" {% if mode == 'features' or request.GET.court or request.GET.date_from or request.GET.article_part %}open{% endif %}>
+        <summary>Уточнити пошук: суд, дати, номер справи та інше</summary>
+        <div class="qm-filters">{% for field in form %}{% if field.name != 'q' and field.name != 'article' and field.name != 'event' and field.name != 'mode' and field.name != 'case_number' %}<div class="qm-field" data-search-field="{{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+      </details>{% endif %}
+      <div class="qm-buttons"><button type="submit" class="qm-main-btn">Знайти схожі рішення →</button><span aria-live="polite" data-search-progress hidden>Перевіряємо локальний корпус…</span><a class="qm-reset" href="{% url 'decision-search' %}">Очистити</a></div>
+    </form>
+  </section>
+  <div class="qm-note"><strong>Модуль пошуку:</strong> {{ ai_engine }}. Система зіставляє тексти з наявною базою; не вигадує судових рішень. Бали є відносним рангом, а не ймовірністю юридичної схожості. <strong>Статус власної нейромережі:</strong> {{ model_status.reason }}</div>
+  <div class="qm-stat-row"><div><strong>{{ count_primary }}</strong><span>Рішень в основній базі</span></div><div><strong>{{ count_preliminary }}</strong><span>Попередніх карток</span></div><div><strong>{% if has_filters %}{{ hits|length }}{% else %}—{% endif %}</strong><span>Кандидатів на цій сторінці</span></div></div>
+  {% if not request.user.is_authenticated %}<div class="qm-note"><strong>Історія без акаунта</strong> тимчасово зберігається в цій сесії. <a href="{% url 'workspace:register' %}">Створи акаунт</a> або <a href="{% url 'workspace:login' %}">увійди</a>, щоб перенести останні запити в особистий кабінет. {% if guest_history %}У сесії: {{ guest_history|length }} пошуків.{% endif %}</div>{% endif %}
+  {% if has_filters %}<div class="qm-note">Перевірено {{ scan_count }} документів з {{ count_db }} за фільтрами. Знайдено {{ result_count }} кандидатів. Метадані без тексту доступні за номером або фільтрами; вони не підтверджують схожість обставин.</div>{% endif %}
+  {% if interpretation.task %}<div class="qm-note">Завдання аналізу саме по собі не запускає розрахунок. {% if interpretation.task == 'comparison' %}порівняння{% endif %}</div>{% endif %}
+  {% if interpretation.article %}<div class="qm-note"><strong>Розпізнані критерії пошуку:</strong> стаття {{ interpretation.article }}{% if interpretation.article_part %}, частина {{ interpretation.article_part }}{% endif %}. Статтю вказано у вашому тексті.</div>{% endif %}
+  {% if extracted_facts %}<details class="qm-box"><summary>Витягнуті факти та підтвердження</summary><p>Це перевірювані правила. Невідомі факти не означають відсутність події. Уточнити відмову від огляду можна у формі «Пошук за ознаками».</p><dl>{% for key,fact in extracted_facts.items %}<dt>{{ key }}</dt><dd>{{ fact.state }}{% if fact.value != None %} · {{ fact.value }}{% endif %}{% for evidence in fact.evidence %}<blockquote>{{ evidence.text }} <small>[{{ evidence.start }}:{{ evidence.end }}]</small></blockquote>{% endfor %}</dd>{% endfor %}</dl></details>{% endif %}
+  {% if has_filters and query_concepts %}<div class="qm-note"><strong>Розпізнані теми:</strong> {{ query_concepts|join:", " }}. Це пошукові ознаки, а не юридична кваліфікація.</div>{% endif %}
+{% if request.GET.date_from or request.GET.date_to %}<a href="{% url 'decision-search' %}?q={{ q|urlencode }}&amp;article={{ form.article.value|default:''|urlencode }}">Скинути лише фільтр дат</a>{% endif %}
+  {% if not valid %}<div class="qm-note qm-alert">Помилка параметрів пошуку. Перевір поля і дати: {{ form.errors }}</div>{% endif %}
+  {% if scanned_limited %}<div class="qm-note qm-alert">Великий корпус: розглянуто перші 3000 записів за фільтрами. Уточни статтю, суд або дати. Це не повний пошук по всій базі.</div>{% endif %}
+  <section class="qm-results" aria-label="Результати пошуку">
+    <div class="qm-section-title"><div><span class="qm-kicker">ОСНОВНА БАЗА</span><h2>{% if has_filters %}Результати пошуку{% else %}Останні доступні рішення{% endif %}</h2></div><a href="{% url 'data-sources' %}">Джерела даних ↗</a></div>
+    {% if hits %}
+      <form method="post" action="{% url 'quick-jurimetry-v17' %}">{% csrf_token %}
+      <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="article" value="{{ form.article.value|default:'' }}"><input type="hidden" name="article_part" value="{{ form.article_part.value|default:'' }}"><input type="hidden" name="date_from" value="{{ form.date_from.value|default:'' }}"><input type="hidden" name="date_to" value="{{ form.date_to.value|default:'' }}"><input type="hidden" name="category" value="{{ form.category.value|default:'' }}"><input type="hidden" name="court" value="{{ form.court.value|default:'' }}">
+      <div class="qm-grid">{% for hit in hits %}
+        <article class="qm-case">
+          <div class="qm-case-top"><label><input type="checkbox" name="case_ids" value="{{ hit.record.pk }}" aria-label="Обрати справу {{ hit.record.case_number }}"> <strong>{{ hit.record.case_number|default:'Номер не вказаний' }}</strong></label><span class="qm-score">{{ hit.score }} б.</span></div>
+          <div class="qm-tags"><span>Ст. {{ hit.record.article|default:'невідомо' }}{% if hit.record.article_part %}, ч. {{ hit.record.article_part }}{% endif %}</span><span>{{ hit.record.decision_date|date:'d.m.Y'|default:'Дати немає' }}</span>{% if hit.record.source.is_synthetic %}<span class="qm-warning">Вигаданий запис</span>{% elif hit.record.verification_status == 'verified' %}<span class="qm-good">Перевірено</span>{% else %}<span class="qm-warning">Не підтверджено</span>{% endif %}</div>
+          {% if hit.metadata_only %}<p class="qm-warning">Лише реквізити — фактичну схожість не оцінено.</p>{% endif %}<p class="qm-excerpt">{{ hit.record.circumstances|default:hit.record.full_text|default:'У записі є лише реквізити — фактичні обставини невідомі.'|truncatechars:340 }}</p>
+          {% if hit.reasons %}<small class="qm-reason">Чому показано: {{ hit.reasons|join:' · ' }}</small>{% endif %}
+          <div class="qm-case-bottom"><span>{{ hit.record.court_name|default:'Суд не вказаний' }}{% if hit.record.judge_name %} · {{ hit.record.judge_name }}{% endif %}</span><a href="{% url 'decision-detail' hit.record.pk %}">Повний текст →</a>{% if hit.record.source_url %} <a href="{{ hit.record.source_url }}" target="_blank" rel="noopener noreferrer">Джерело ↗</a>{% endif %}</div>
+        </article>
+      {% endfor %}</div>
+      <div class="qm-compare"><button type="submit" class="qm-main-btn">Провести юриметричний аналіз →</button><span>Порівняти вибрані рішення: постав галочки біля 2+ справ. Описове порівняння працює без Java.</span></div>
+      </form>
+    {% else %}
+      <div class="qm-empty"><strong>{% if count_primary == 0 %}Основна база ще порожня{% else %}За цим запитом не знайдено придатних записів{% endif %}</strong>
+      <p>Це не означає, що таких справ немає в судах України. Спробуй пошук за коротшим описом, обери тему або <a href="{% url 'data-sources' %}">переглянь варіанти імпорту</a> з дозволеного відкритого джерела.</p>
+      <a href="{% url 'decision-search' %}?demo=1{% if q %}&amp;q={{ q|urlencode }}{% endif %}" class="qm-ghost">Показати окремий вигаданий демонабір</a></div>
+    {% endif %}
+  </section>
+  {% if hit_page.paginator.num_pages > 1 %}<nav class="qm-actions" aria-label="Сторінки результатів">{% if hit_page.has_previous %}<a href="?{{ query_string }}&amp;page={{ hit_page.previous_page_number }}">← Попередня</a>{% endif %}<span>Сторінка {{ hit_page.number }} з {{ hit_page.paginator.num_pages }}</span>{% if hit_page.has_next %}<a href="?{{ query_string }}&amp;page={{ hit_page.next_page_number }}">Наступна →</a>{% endif %}</nav>{% endif %}
+  {% if preliminary_hits %}<section class="qm-results"><div class="qm-section-title"><div><span class="qm-kicker">ДАНІ ДЛЯ ПЕРЕВІРКИ</span><h2>Попередні картки</h2></div></div><p class="qm-disclaimer">Ці картки ще не звірені з оригіналами, їх не можна використовувати для висновків про судову практику.</p><div class="qm-grid">{% for hit in preliminary_hits %}<article class="qm-case"><strong>{{ hit.record.case_id }}</strong> <span class="qm-warning">{% if hit.record.is_synthetic %}СИНТЕТИЧНА{% else %}НЕПІДТВЕРДЖЕНА КАРТКА{% endif %}</span><p class="qm-excerpt">{{ hit.record.facts|default:hit.record.text|truncatechars:280 }}</p><small class="qm-reason">Ст. {{ hit.record.article }} · {{ hit.reasons|join:', ' }}</small></article>{% endfor %}</div></section>{% endif %}
+  {% if demo %}<section class="qm-results qm-demo"><div class="qm-section-title"><div><span class="qm-kicker">ТІЛЬКИ ДЕМОНСТРАЦІЯ</span><h2>Вигадані тестові справи</h2></div></div><p class="qm-disclaimer">Це 10 вигаданих прикладів без посилань на реєстр. Вони ніколи не додаються до офіційної бази.</p>
+    {% if demo_hits %}<form method="post" action="{% url 'quick-jurimetry-v17' %}">{% csrf_token %}<input type="hidden" name="demo" value="1"><div class="qm-grid">{% for hit in demo_hits %}<article class="qm-case"><label><input type="checkbox" name="case_ids" value="{{ hit.record.pk }}"> <strong>{{ hit.record.case_number }}</strong></label><span class="qm-warning">ВИГАДАНО</span><p class="qm-excerpt">{{ hit.record.circumstances }}</p><small class="qm-reason">Ст. {{ hit.record.article }} · Результат: {{ hit.record.outcome }}</small></article>{% endfor %}</div><div class="qm-compare"><button class="qm-main-btn">Порівняти вигадані приклади</button></div></form>{% else %}<p>У демонаборі немає збігів. Спробуй «шахрай гроші».</p>{% endif %}
+  </section>{% endif %}
+  <section class="qm-help"><div><h3>Де взяти реальні рішення?</h3><p>Підключай файли з офіційних відкритих даних ДСА або імпортуй підтверджені документи. Система не обходить захист ЄДРСР.</p></div><a href="{% url 'data-sources' %}" class="qm-ghost">Переглянути джерела →</a></section>
+</div>
+{% endblock %}

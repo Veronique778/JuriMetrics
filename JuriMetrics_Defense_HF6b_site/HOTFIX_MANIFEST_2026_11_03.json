@@ -1,0 +1,63 @@
+{
+  "hotfix": "data_flow_2026_11_03",
+  "base_release": "v22.1.1",
+  "claim": "source-code modifications only; no real EDRSR records or live Windows tests",
+  "changed_files": {
+    "CONNECT_EDRSR_ALL_2026_WINDOWS.bat": {
+      "sha256": "dc4ff839869402d6f740f85cde87e5d17f20de8f0f604255bb8c18a332fd00f1",
+      "status": "new"
+    },
+    "DIAGNOSE_DATABASE_WINDOWS.bat": {
+      "sha256": "be25f9413b6caa20fafed2c5068e83f903594aaefc054c91243b6b5f3de49da1",
+      "status": "new"
+    },
+    "desktop_app/native_tk.py": {
+      "sha256": "e4ab2c763541a3f252d5f7684500b2d8090ffb7a93a677daba3bd074a56b55e2",
+      "status": "modified"
+    },
+    "desktop_app/page_v22.py": {
+      "sha256": "13b6669656f74af0373f9473b31497a4504008d2c38f5a7c45da3f5235998966",
+      "status": "modified"
+    },
+    "desktop_app/page_v221.py": {
+      "sha256": "973fd9d1a30b9514b6fc2c215afd0b5c5b6af7f16644a0cdb5676cb2a62e8c76",
+      "status": "modified"
+    },
+    "jurimetrics_ai/legal22/analyst.py": {
+      "sha256": "557facca7b059e156e87baf9a5a3c018792fd2a1af954842a63f77c4d990884f",
+      "status": "modified"
+    },
+    "jurimetrics_ai/legal22/cli.py": {
+      "sha256": "d87037de56d73f14c11e527dba07c26255d890ed64faf8499c1c3c95dc428c87",
+      "status": "modified"
+    },
+    "jurimetrics_ai/legal22/corpus.py": {
+      "sha256": "35300d09f655f01130723c1f44c4af9dd5af0145fd5da53fc26db1563e04246f",
+      "status": "modified"
+    },
+    "jurimetrics_ai/legal22/diagnostics.py": {
+      "sha256": "481f67795dac0d82c78322e0955e2e76fc06b50566d0687167b5d8cf99aa8a82",
+      "status": "modified"
+    },
+    "scripts/audit_data_flow.py": {
+      "sha256": "2e6836abec991964368cc3b1c4c154acf31e82ab331e916a627f86a0012f4db6",
+      "status": "new"
+    },
+    "tests_v22/test_official_only_hotfix.py": {
+      "sha256": "d0132fc16819eac4a36a954d5cb809d68c8d269b16666aa0f26ef9bf0d802d43",
+      "status": "new"
+    },
+    "tests_v22/test_v221_gui.py": {
+      "sha256": "e1f105fc071ec3a975409d6a11530d722bbfe9e5ccc6ba57031cbccfc24003d5",
+      "status": "modified"
+    },
+    "tests_v22/test_v22_gui.py": {
+      "sha256": "b5dbf0b8c23c1b824f73e0902336256e57c1b30d91398c60cec7edb0a963af5e",
+      "status": "modified"
+    },
+    "ПОЧНИ_ТУТ_ВИПРАВЛЕННЯ_БАЗИ.md": {
+      "sha256": "59634c560b9a80818508d754e6c8ed8995cc3ca982f063172dd4b19782c44c48",
+      "status": "new"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Якість навчальних даних · JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Якість корпусу{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a href="{% url 'control_center:home' %}">← Центр керування</a><p class="eyebrow">DATA QUALITY / RESEARCH GOVERNANCE</p><h1>Якість корпусу<span class="headline-dot">.</span></h1><p class="muted">Перевірка повноти даних. Це не автоматична перевірка справжності рішень чи суддівських висновків.</p></div><a class="secondary-button" href="{% url 'control_center:records' %}">Виправляти картки →</a></section>
+<section class="metrics" aria-label="Зведені показники якості">
+  <article class="metric-card"><span class="metric-label">Усього карток</span><strong class="metric-value">{{ report.total }}</strong></article>
+  <article class="metric-card"><span class="metric-label">Джерела засвідчено</span><strong class="metric-value">{{ report.confirmed.source_verified }}</strong></article>
+  <article class="metric-card"><span class="metric-label">Повні тексти засвідчено</span><strong class="metric-value">{{ report.confirmed.full_text_verified }}</strong></article>
+  <article class="metric-card"><span class="metric-label">Факти засвідчено</span><strong class="metric-value">{{ report.confirmed.facts_verified }}</strong></article>
+</section>
+<div class="v5-grid">
+<section class="panel"><div class="section-heading"><div><p class="eyebrow">FIELDS / COMPLETENESS</p><h2>Пропуски в обов'язкових полях</h2></div></div>
+<div class="table-scroll"><table><thead><tr><th>Поле</th><th>Порожніх</th><th>Заповнено</th></tr></thead><tbody>{% for field in report.missing %}<tr><td><code>{{ field.name }}</code></td><td><strong>{{ field.count }}</strong></td><td><span class="muted">{{ field.complete }} з {{ report.total }}</span></td></tr>{% empty %}<tr><td colspan="3">Немає даних.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel"><div class="section-heading"><div><p class="eyebrow">LABEL DISTRIBUTION</p><h2>Стан розмітки</h2></div></div>
+<div class="quality-label-grid">{% for name, value in report.labels.items %}<div class="v5-summary-row"><span>{{ name }}</span><strong>{{ value }}</strong></div>{% empty %}<p class="muted">Пари ще не імпортовано.</p>{% endfor %}</div>
+<div class="guardrail"><strong>Правило наукової якості</strong><p>Не використовуйте неперевірені позначки або фрагменти резолютивної частини для навчання схожості. Рішення з різних процесуальних стадій можуть бути незіставні.</p></div>
+</section>
+</div>
+<div class="v5-grid"><section class="panel"><h2>Найпоширеніші статті</h2><div class="table-scroll"><table><thead><tr><th>Стаття</th><th>Карток</th></tr></thead><tbody>{% for item in report.articles %}<tr><td>{{ item.article }}</td><td>{{ item.n }}</td></tr>{% empty %}<tr><td colspan="2">Даних немає.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><h2>Процесуальні стадії</h2><div class="table-scroll"><table><thead><tr><th>Стадія</th><th>Карток</th></tr></thead><tbody>{% for item in report.stages %}<tr><td>{{ item.stage }}</td><td>{{ item.n }}</td></tr>{% empty %}<tr><td colspan="2">Не розмічено.</td></tr>{% endfor %}</tbody></table></div></section></div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Операційний центр — JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Операційний центр{% endblock %}
+{% block content %}
+<section class="page-heading cockpit-heading">
+  <div><p class="eyebrow">OPERATIONS / SYSTEM OVERVIEW</p>
+  <h1>Центр керування<span class="headline-dot">.</span></h1>
+  <p class="muted">Єдиний простір керування корпусом, якістю даних, розміткою і навчальним процесом.</p></div>
+  <div class="heading-actions"><a class="secondary-button" href="{% url 'control_center:audit' %}">Журнал подій ↗</a><a class="primary-button" href="{% url 'legal_ai:index' %}">Перейти до розмітки →</a></div>
+</section>
+<section class="cockpit-hero" aria-label="Стан дослідницької системи">
+  <div><span class="hero-overline">ОПЕРАЦІЙНА ПАНЕЛЬ · {{ generated_at|date:'d.m.Y, H:i' }}</span><h2>Дані → Перевірка → Дослідження</h2>
+  <p>Модель навчається тільки на перевірених рішеннях та актуальних експертних мітках. Усі етапи мають бути відтворюваними.</p>
+  <div class="hero-links"><a href="{% url 'legal_ai:training' %}">Перевірити готовність ↗</a><a href="{% url 'methodology' %}">Методологія ↗</a></div></div>
+  <div class="hero-status"><span class="hero-status-label">СТАН МОДЕЛІ</span><strong>{% if model_available %}Модель знайдена{% else %}Навчання очікує{% endif %}</strong><small>{% if model_available %}Перевіряйте походження моделі та звіт метрик.{% else %}Потрібні підтверджені джерела й достатньо розмічених пар.{% endif %}</small></div>
+</section>
+<section class="metrics control-metrics" aria-label="Показники системи">
+  <article class="metric-card"><span class="metric-label">Рішень у загальному корпусі</span><strong class="metric-value">{{ counts.decisions }}</strong><span class="metric-note">База судової аналітики</span></article>
+  <article class="metric-card"><span class="metric-label">AI · Картки рішень</span><strong class="metric-value">{{ counts.ai_records }}</strong><span class="metric-note">Окремий дослідницький корпус</span></article>
+  <article class="metric-card"><span class="metric-label">AI · Пари для розмітки</span><strong class="metric-value">{{ counts.ai_pairs }}</strong><span class="metric-note">{{ counts.pairs_unreviewed }} очікують ручної перевірки</span></article>
+  <article class="metric-card"><span class="metric-label">Підтверджені джерела</span><strong class="metric-value">{{ counts.source_verified }}</strong><span class="metric-note">Підтвердження автором, не автоматично</span></article>
+  <article class="metric-card"><span class="metric-label">Придатні пари</span><strong class="metric-value">{{ counts.training_ready_pairs }}</strong><span class="metric-note">Першоджерело + актуальна мітка</span></article>
+  <article class="metric-card"><span class="metric-label">Застарілі експертні мітки</span><strong class="metric-value {% if counts.stale_labels %}text-warning{% endif %}">{{ counts.stale_labels }}</strong><span class="metric-note">Потребують повторної перевірки</span></article>
+</section>
+<section class="control-layout">
+  <article class="panel control-section"><div class="section-heading"><div><p class="eyebrow">QUALITY GATE</p><h2>Готовність до навчання</h2></div><a href="{% url 'legal_ai:training' %}">Докладно →</a></div>
+    <div class="progress-list">
+      <div class="progress-row"><div><span>Підтверджені тексти</span><strong>{{ counts.full_text_verified }} / {{ counts.ai_records }}</strong></div><progress value="{{ counts.full_text_verified }}" max="{{ counts.ai_records|default:1 }}"></progress></div>
+      <div class="progress-row"><div><span>Виділені факти</span><strong>{{ counts.facts_verified }} / {{ counts.ai_records }}</strong></div><progress value="{{ counts.facts_verified }}" max="{{ counts.ai_records|default:1 }}"></progress></div>
+      <div class="progress-row"><div><span>Експертно розмічені пари</span><strong>{{ counts.pairs_reviewed }} / {{ counts.ai_pairs }}</strong></div><progress value="{{ counts.pairs_reviewed }}" max="{{ counts.ai_pairs|default:1 }}"></progress></div>
+    </div>
+    <div class="guardrail"><strong>Контрольні обмеження</strong>
+      {% if problems %}<ul>{% for item in problems %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p>Базових блокерів не виявлено. Перед навчанням перевірте розподіл груп у AI Preflight.</p>{% endif %}
+    </div>
+  </article>
+  <article class="panel control-section"><div class="section-heading"><div><p class="eyebrow">QUICK ACTIONS</p><h2>Інструменти адміністратора</h2></div></div>
+    <div class="action-grid">
+      <a href="{% url 'legal_ai:index' %}" class="action-card"><span class="action-icon">✺</span><span><strong>Розмітка AI</strong><small>Порівняння двох рішень</small></span><b>↗</b></a>
+      <a href="{% url 'control_center:records' %}" class="action-card"><span class="action-icon">▤</span><span><strong>Перевірка рішень</strong><small>Картки першоджерел та прогалини</small></span><b>↗</b></a>
+      <a href="{% url 'decision-import' %}" class="action-card"><span class="action-icon">⇧</span><span><strong>Імпорт даних</strong><small>Дозволені CSV / JSON</small></span><b>↗</b></a>
+      <a href="{% url 'data-quality' %}" class="action-card"><span class="action-icon">◈</span><span><strong>Якість корпусу</strong><small>Пропуски та дублікати</small></span><b>↗</b></a>
+      <a href="{% url 'legal_ai:training' %}" class="action-card"><span class="action-icon">◷</span><span><strong>AI Preflight</strong><small>Діагностика готовності</small></span><b>↗</b></a>
+      <a href="{% url 'admin:index' %}" class="action-card"><span class="action-icon">⚙</span><span><strong>Django Admin</strong><small>Користувачі та моделі</small></span><b>↗</b></a>
+      <a href="{% url 'control_center:audit' %}" class="action-card"><span class="action-icon">☷</span><span><strong>Журнал аудиту</strong><small>Хто й коли змінював мітки</small></span><b>↗</b></a>
+    </div>
+    {% if request.user.is_superuser %}<p class="muted admin-note">Керування користувачами доступне суперкористувачу в <a href="{% url 'admin:auth_user_changelist' %}">Django Admin → Користувачі</a>.</p>{% endif %}
+  </article>
+</section>
+<section class="panel control-section"><div class="section-heading"><div><p class="eyebrow">ACTIVITY LOG</p><h2>Останні дії</h2><p class="muted">Записуються збереження міток і засвідчення джерел. Повні тексти сюди не копіюються.</p></div><a href="{% url 'control_center:audit' %}">Усі події →</a></div>
+  <div class="table-scroll"><table><thead><tr><th>Час</th><th>Дія</th><th>Об'єкт</th><th>Автор</th></tr></thead><tbody>
+  {% for event in events %}<tr><td>{{ event.created_at|date:'d.m.Y H:i' }}</td><td><span class="status-pill">{{ event.action }}</span></td><td>{{ event.target_type }} / {{ event.target_id }}</td><td>{{ event.actor.get_username|default:'—' }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="empty-table">Ще немає дій у журналі. Події з'являться після збереження перевірених карток і міток.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel control-section v5-next">
+  <div class="section-heading"><div><p class="eyebrow">GOVERNANCE / V5</p><h2>Контроль наукової якості та безпеки</h2><p class="muted">Прозорість результатів, історія навчання і перевірка умов перед публікацією.</p></div></div>
+  <div class="v5-feature-grid">
+    <a href="{% url 'control_center:quality' %}" class="v5-feature"><span class="v5-feature-icon">◈</span><strong>Якість набору</strong><small>Пропуски, процесуальні стадії, мітки</small><b aria-hidden="true">↗</b></a>
+    <a href="{% url 'control_center:models' %}" class="v5-feature"><span class="v5-feature-icon">◇</span><strong>Історія моделей</strong><small>Дані, контрольні суми, F1</small><b aria-hidden="true">↗</b></a>
+    <a href="{% url 'control_center:diagnostic' %}" class="v5-feature"><span class="v5-feature-icon">▣</span><strong>Безпека сервера</strong><small>Налаштування і захист розгортання</small><b aria-hidden="true">↗</b></a>
+    <a href="{% url 'control_center:science' %}" class="v5-feature"><span class="v5-feature-icon">⚗</span><strong>Наукова валідація</strong><small>Сліпий тест, інтервали, аналіз помилок</small><b aria-hidden="true">↗</b></a>
+    <a href="{% url 'control_center:review_quality' %}" class="v5-feature"><span class="v5-feature-icon">⚖</span><strong>Два незалежні рецензенти</strong><small>Згода, розбіжності, арбітрування</small><b aria-hidden="true">↗</b></a>
+    <a href="{% url 'control_center:defense' %}" class="v5-feature"><span class="v5-feature-icon">◈</span><strong>Захист МАН</strong><small>Пояснення методу на синтетичних прикладах</small><b aria-hidden="true">↗</b></a>
+  </div>
+</section>
+{% endblock %}

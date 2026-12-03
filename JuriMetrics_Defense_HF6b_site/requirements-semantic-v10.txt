@@ -1,0 +1,5 @@
+# Optional for local multilingual semantic embeddings.
+# No external API is used by the JuriMetrics application.
+-r requirements-ai.txt
+sentence-transformers>=3.0,<7
+huggingface-hub>=0.25,<2

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Журнал аудиту — JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Журнал аудиту{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a href="{% url 'control_center:home' %}">← Операційний центр</a><p class="eyebrow">ACCOUNTABILITY / REVIEW HISTORY</p><h1>Журнал дій</h1><p class="muted">Хронологія збережених змін експертної розмітки та джерел. Нові записи не можна редагувати через адмінку.</p></div>
+{% if request.user.is_superuser %}<a class="secondary-button" href="{% url 'control_center:audit_export' %}">↓ Експорт CSV (до 2000 подій)</a>{% endif %}</section>
+<section class="panel"><form method="get" class="ai-filter" role="search">
+<label>Пошук за ID або користувачем<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="ID рішення / користувач"></label>
+<label>Тип події<select name="action"><option value="">Усі дії</option>{% for item in actions %}<option value="{{ item }}" {% if item == action %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+<button type="submit">Застосувати</button></form>
+<div class="table-scroll"><table><thead><tr><th>Час</th><th>Користувач</th><th>Дія</th><th>Об'єкт</th><th>Опис</th></tr></thead><tbody>
+{% for item in page_obj %}<tr><td>{{ item.created_at|date:'d.m.Y H:i:s' }}</td><td>{{ item.actor.get_username|default:'—' }}</td><td><span class="status-pill">{{ item.action }}</span></td><td>{{ item.target_type }} · {{ item.target_id }}</td><td>{{ item.summary }}</td></tr>{% empty %}<tr><td colspan="5" class="empty-table">За заданими фільтрами подій немає.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="pagination"><span>Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span><div>
+{% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&action={{ action|urlencode }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}
+{% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&action={{ action|urlencode }}&page={{ page_obj.next_page_number }}">Далі →</a>{% endif %}
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% with route=request.resolver_match.url_name %}
+  <a href="{% url 'dashboard' %}"{% if route == 'dashboard' %} aria-current="page"{% endif %}>Огляд</a>
+  <a href="{% url 'legal_ai:claim_report' %}"{% if route == 'claim_report' %} aria-current="page"{% endif %}>Аналіз PDF</a>
+  <a href="{% url 'decision-search' %}"{% if route == 'decision-search' %} aria-current="page"{% endif %}>Пошук рішень</a>
+  <details class="jm-menu jm-research-menu">
+    <summary>Дослідження</summary>
+    <div class="jm-menu-panel">
+      <a href="{% url 'quick-jurimetry-v17' %}">Юриметрія</a>
+      <a href="{% url 'analysis' %}">Поглиблений аналіз</a>
+      <a href="{% url 'research-knowledge-graph' %}">Граф знань</a>
+      <a href="{% url 'research-hypothesis-lab' %}">Гіпотези</a>
+      <a href="{% url 'research-assistant' %}">Асистент</a>
+      <a href="{% url 'legal-intelligence-v12' %}">Legal Intelligence</a>
+      <a href="{% url 'uncertainty-index-v12' %}">Індекс невизначеності v12</a>
+      <a href="{% url 'data-quality' %}">Якість даних</a>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'research-project-list' %}">Мої дослідження</a>
+        {% if jurimetrics_desktop_mode %}<a href="{% url 'desktop-status-v16' %}">Стан програми</a>{% endif %}
+      {% endif %}
+    </div>
+  </details>
+  {% if request.user.is_staff %}
+    <details class="jm-menu jm-management-menu">
+      <summary>Керування</summary>
+      <div class="jm-menu-panel">
+        <a href="{% url 'system-status-v11' %}">Стан системи</a>
+        <a href="{% url 'control_center:home' %}">Центр керування</a>
+        <a href="{% url 'legal_ai:index' %}">Лабораторія AI</a>
+        <a href="{% url 'legal_ai:semantic' %}">Семантичний пошук</a>
+        <a href="{% url 'legal_ai:training' %}">Навчання моделі</a>
+        <a href="{% url 'legal_ai:quality_lab' %}">Черга перевірки джерел</a>
+        <a href="{% url 'control_center:records' %}">Перевірка першоджерел</a>
+        <a href="{% url 'decision-import' %}">Імпорт рішень</a>
+        <a href="{% url 'decision-recognition' %}">Розпізнавання</a>
+        <a href="{% url 'import-history' %}">Історія імпорту</a>
+        <a href="{% url 'control_center:quality' %}">Якість навчальних даних</a>
+        <a href="{% url 'control_center:models' %}">Історія моделей</a>
+        <a href="{% url 'control_center:science' %}">Наукова валідація</a>
+        <a href="{% url 'control_center:review_quality' %}">Експертна узгодженість</a>
+        <a href="{% url 'control_center:defense' %}">Демонстрація МАН</a>
+        <a href="{% url 'control_center:diagnostic' %}">Безпека</a>
+        <a href="{% url 'control_center:audit' %}">Журнал аудиту</a>
+        <a href="{% url 'admin:index' %}">Django Admin</a>
+      </div>
+    </details>
+  {% endif %}
+{% endwith %}

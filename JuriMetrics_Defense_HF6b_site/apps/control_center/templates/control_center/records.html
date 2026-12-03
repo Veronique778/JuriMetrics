@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Перевірка першоджерел — JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Першоджерела{% endblock %}
+{% block content %}
+<section class="page-heading"><div><a href="{% url 'control_center:home' %}">← Операційний центр</a><p class="eyebrow">PROVENANCE / VERIFICATION QUEUE</p><h1>Перевірка першоджерел</h1><p class="muted">Кожна картка має пройти юридичну перевірку оригіналу. Саме посилання на реєстр не є доказом достовірності.</p></div><a href="{% url 'legal_ai:index' %}" class="secondary-button">Перейти до пар →</a></section>
+<section class="panel"><form method="get" class="ai-filter" role="search">
+<label>Пошук ID, суд, стаття<input name="q" type="search" maxlength="100" placeholder="130 або ID" value="{{ q }}"></label>
+<label>Стан<select name="status"><option value="">Усі картки</option><option value="verified" {% if status == 'verified' %}selected{% endif %}>Засвідчені</option><option value="unverified" {% if status == 'unverified' %}selected{% endif %}>Непідтверджені</option><option value="incomplete" {% if status == 'incomplete' %}selected{% endif %}>Неповні</option></select></label>
+<button type="submit">Фільтрувати</button></form>
+<div class="table-scroll"><table><thead><tr><th>Рішення</th><th>Норма</th><th>Суд</th><th>Стан</th><th>Прогалини</th><th>Дія</th></tr></thead><tbody>
+{% for record in page_obj %}<tr>
+<td><strong>{{ record.case_id }}</strong><br><small class="muted">{{ record.decision_date|date:'d.m.Y'|default:'Дата не уточнена' }}</small></td>
+<td>ст. {{ record.article|default:'—' }}{% if record.part %}, ч. {{ record.part }}{% endif %}</td><td>{{ record.court|default:'Не встановлено' }}</td>
+<td>{% if record.training_ready %}<span class="status-pill">Готово за формальними вимогами</span>{% elif record.source_verified %}<span class="ai-warning">Неповні метадані</span>{% else %}<span class="muted">Не перевірено</span>{% endif %}</td>
+<td><small class="muted">{% if record.ui_gaps %}{{ record.ui_gaps|slice:':3'|join:', ' }}{% if record.ui_gaps|length > 3 %}…{% endif %}{% else %}—{% endif %}</small></td>
+<td><a href="{% url 'legal_ai:record' record.case_id %}" class="secondary-button">Відкрити ↗</a></td>
+</tr>{% empty %}<tr><td colspan="6" class="empty-table">За обраними фільтрами рішень немає.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="pagination"><span>Сторінка {{ page_obj.number }} із {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %} {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.next_page_number }}">Далі →</a>{% endif %}</div></div>
+</section>
+{% endblock %}

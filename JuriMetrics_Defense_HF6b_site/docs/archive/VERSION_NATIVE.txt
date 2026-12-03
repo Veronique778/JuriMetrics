@@ -1,0 +1,1 @@
+20.0.0-autonomous-ai — JuriMetrics Desktop: autonomous local legal AI (Tkinter, SQLite, no external AI APIs)

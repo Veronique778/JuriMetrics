@@ -1,0 +1,4 @@
+-r requirements-desktop.txt
+pyinstaller>=6.12,<7
+
+-r requirements-test.txt

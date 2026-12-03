@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Пошук рішень — JuriMetrics{% endblock %}
+{% block breadcrumb %}Пошук рішень{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">КОРПУС РІШЕНЬ</p><h1>Пошук</h1><p class="muted">Опишіть справу звичайною українською або поєднайте текст зі структурованими фільтрами. Автоматичне розпізнавання є пошуковою підказкою, а не встановленим фактом.</p></div>
+</section>
+<section class="v8-search-banner" aria-label="Стан пошукових корпусів">
+  <div class="v8-search-banner-head">
+    <div><p class="eyebrow">SEARCH WORKSPACE / V8</p><h2>Два корпуси — два рівні довіри</h2></div>
+    <span class="v8-status">Локальний пошук · без зовнішнього API</span>
+  </div>
+  <div class="v8-search-stats">
+    <div><strong>{{ page_obj.paginator.count }}</strong><small>Результатів в основному корпусі за фільтрами</small></div>
+    <div><strong>{{ preliminary_total }}</strong><small>Попередніх карток у лабораторії ШІ</small></div>
+    <div><strong>{% if preliminary_filtered %}{{ preliminary_meta.matched_total|default:0 }}{% else %}—{% endif %}</strong><small>Кандидатів за введеним запитом</small></div>
+  </div>
+  <p class="muted">Попередні картки — не підтверджені судові рішення. Лексичне ранжування не є юридичним висновком, оцінкою ШІ чи доказом неоднорідності судової практики.</p>
+  <div class="v8-banner-actions"><a class="secondary-button" href="{{ demo_query_url }}">Спробувати пошук за ст. 130</a><a class="secondary-button" href="{% url 'analysis' %}{% if form.q.value %}?narrative={{ form.q.value|urlencode }}{% endif %}">Поглиблений пошук за описом</a><a class="text-link" href="{% url 'decision-search' %}">Показати все без фільтрів</a></div>
+</section>
+{% if active_dates %}
+<div class="v8-alert" role="status"><strong>Увімкнено фільтр дати.</strong> Він застосовується до дати рішення, а не до дати події у твоєму описі. Картки без точної дати також не потрапляють у результати. <a href="{{ no_dates_url }}">Скинути лише фільтр дат</a></div>
+{% endif %}
+<section class="panel search-panel">
+    <form method="get" action="{% url 'decision-search' %}" class="form-grid">
+        {% if request.GET.project %}<input type="hidden" name="project" value="{{ request.GET.project }}">{% endif %}
+        {% if form.non_field_errors %}{{ form.non_field_errors }}{% endif %}
+        <div class="ux-search-input" data-suggest-root data-endpoint="{% url 'workspace:suggestions' %}">
+          <div class="ux-search-label"><label for="{{ form.q.id_for_label }}">Опишіть ситуацію своїми словами</label><span>Підказки з’являються під час введення</span></div>
+          {{ form.q }}{{ form.q.errors }}
+          <div class="ux-suggestion-list" role="listbox" aria-label="Можливі напрями пошуку" data-suggest-list hidden></div>
+          <p class="ux-suggest-help">Наприклад: «водій збив людину і отримав 3 роки» або «відмова від огляду 130». Підказки не є автоматичною юридичною кваліфікацією.</p>
+          <div class="ux-quick-picks"><span>Швидкий вибір:</span><button type="button" data-set-query="водій збив пішохода на переході">ДТП</button><button type="button" data-set-query="водій відмовився проходити огляд на стан сп'яніння">Ст. 130</button><button type="button" data-set-query="шахрай отримав гроші через обман">Шахрайство</button></div>
+        </div>
+        <details class="ux-advanced" {% if request.GET.article or request.GET.article_part or request.GET.court or request.GET.date_from or request.GET.date_to or request.GET.case_number %}open{% endif %}><summary>Додаткові фільтри <span>стаття, суд, дата, результат</span></summary>
+          <div class="ux-filter-grid">{% for field in form %}{% if field.name != 'q' %}<div class="ux-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+        </details>
+        <div class="form-actions ux-actionbar"><button class="primary-button" type="submit">⌕ Знайти схожі рішення</button><a class="text-link" href="{% url 'decision-search' %}">Очистити фільтри</a><a class="text-link" href="{% url 'decision-export' %}{% if query_string %}?{{ query_string }}{% endif %}">Експортувати всі результати CSV</a></div>
+    </form>
+</section>
+{% if interpretation %}
+<section class="panel" aria-labelledby="recognized-query-title">
+    <h2 id="recognized-query-title">Розпізнані критерії пошуку</h2>
+    <p class="muted">Перевірте автоматично виділені ознаки. За потреби скоригуйте їх у структурованих полях вище та повторіть пошук. {% if concepts_truncated %}Для швидкодії враховано не більш як 24 пошукові ознаки; скороти опис до ключових фактів.{% endif %}</p>
+    <ul>
+        {% if interpretation.article %}<li>Стаття: {{ interpretation.article }} <span class="muted">(розпізнано за явним посиланням у тексті)</span></li>{% endif %}
+        {% if interpretation.article_part %}<li>Частина: {{ interpretation.article_part }} <span class="muted">(розпізнано за явним посиланням у тексті)</span></li>{% endif %}
+        {% if interpretation.legal_code %}<li>Кодекс: {{ interpretation.legal_code }} <span class="muted">(розпізнано, але не застосовано як фільтр: окреме поле коду в корпусі не зберігається)</span></li>{% endif %}
+        {% if interpretation.task %}<li>Завдання: {% if interpretation.task == "comparison" %}порівняння{% elif interpretation.task == "disagreement" %}пошук відмінностей{% else %}пошук подібних справ{% endif %} <span class="muted">(не змінює критерії правової оцінки)</span></li>{% endif %}
+        {% if interpretation.mentioned_dates %}<li>Згадані дати: {{ interpretation.mentioned_dates|join:", " }} <span class="muted">(не застосовано як фільтр автоматично)</span></li>{% endif %}
+        {% if not interpretation.article and not interpretation.article_part and not interpretation.legal_code and not interpretation.task and not interpretation.mentioned_dates %}<li>Виділено пошукових ознак: {{ concept_count }}. Це лексичні збіги, а не юридична оцінка.</li>{% endif %}
+    </ul>
+</section>
+{% endif %}
+<section class="panel table-panel">
+    <div class="section-heading"><div><h2>Результати</h2><p class="muted">Знайдено: {{ result_count }} · сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</p></div></div>
+    {% if has_results %}
+    <form method="post" action="{% url 'analysis' %}" id="selected-comparison-form">{% csrf_token %}
+    <input type="hidden" name="article" value="Вибрані рішення">
+    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+    {% if request.GET.project %}<input type="hidden" name="project_id" value="{{ request.GET.project }}">{% endif %}
+    <div class="table-scroll"><table><thead><tr><th>Номер справи</th><th>Стаття</th><th>Дата</th><th>Суд</th><th>Суддя</th><th>Результат</th>{% if concept_count %}<th>Збіг ознак</th>{% endif %}<th>Повнота</th><th>Джерело</th></tr></thead><tbody>
+    {% for decision in page_obj %}
+    <tr>
+        <td><label><input type="checkbox" name="case_ids" value="{{ decision.pk }}"> <a href="{% url 'decision-detail' decision.pk %}?next={{ request.get_full_path|urlencode }}">{{ decision.case_number }}</a></label></td>
+        <td>{{ decision.article }}{% if decision.article_part %}, ч. {{ decision.article_part }}{% endif %}</td>
+        <td>{{ decision.decision_date|default:"—" }}</td>
+        <td>{{ decision.court_name|default:"—" }}</td>
+        <td>{{ decision.judge_name|default:"—" }}</td>
+        <td>{{ decision.outcome|default:"Не вказано" }}</td>
+        {% if concept_count %}<td>{{ decision.query_relevance }}/{{ concept_count }} пошукових ознак</td>{% endif %}
+        <td>{{ decision.completeness_percent }}%</td>
+        <td>{% if decision.source.is_synthetic %}<span class="badge">Синтетичні дані</span>{% elif decision.source_url %}<a href="{{ decision.source_url }}" target="_blank" rel="noopener noreferrer">Першоджерело</a>{% else %}Не вказано{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+    <label for="selected-threshold">Поріг подібності для порівняння</label>
+    <input id="selected-threshold" name="similarity_threshold" type="number" min="0" max="1" step="0.01" value="0.80" required>
+    </form>
+    <div class="form-actions"><button class="primary-button" type="submit" form="selected-comparison-form">Порівняти вибрані рішення</button><span class="muted">Виберіть щонайменше два записи на цій сторінці.</span></div>
+    {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Сторінки результатів">
+        {% if page_obj.has_previous %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Попередня</a>{% endif %}
+        <span>Сторінка {{ page_obj.number }} із {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Наступна</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state"><h3>{% if corpus_has_decisions %}За цими критеріями рішень не знайдено{% else %}Основний корпус рішень порожній{% endif %}</h3><p>{% if corpus_has_decisions and interpretation and interpretation.task and not interpretation.concepts and not interpretation.article and not interpretation.article_part %}Завдання аналізу саме по собі не запускає розрахунок; додайте статтю або фактичну ознаку, щоб знайти записи.{% elif corpus_has_decisions %}Спробуй послабити фільтри або переглянути попередні картки нижче. Жодна відсутність збігу не підтверджує, що подібних справ не існує.{% elif preliminary_total %}Попередні картки є в лабораторії ШІ: переглянь окремий список нижче. Вони не мають статусу перевірених рішень і не додаються автоматично до основного корпусу.{% else %}Імпортуй дані з дозволеного джерела або відкрий попередню чергу перевірки. Демонстраційні записи позначай як синтетичні.{% endif %}</p>
+    </div>
+    {% endif %}
+</section>
+<section class="panel v8-preliminary" id="preliminary-results" aria-labelledby="v8-preliminary-title">
+  <div class="section-heading"><div>
+    <p class="eyebrow">НЕПІДТВЕРДЖЕНІ ДАНІ / ОКРЕМИЙ ПОШУК</p>
+    <h2 id="v8-preliminary-title">Картки для перевірки</h2>
+    <p class="muted">У лабораторії: {{ preliminary_total }}. {% if preliminary_filtered %}Відповідають запиту: {{ preliminary_meta.matched_total|default:0 }}. Показано не більш як 30.{% else %}Введи критерії пошуку або натисни «Спробувати пошук за ст. 130».{% endif %} Ранжування використовує короткі тексти без застосування результатів суду як ознаки схожості.</p>
+  </div>{% if request.user.is_staff %}<a class="text-link" href="{% url 'legal_ai:index' %}">Відкрити лабораторію ШІ</a>{% endif %}</div>
+  {% if request.GET.judge or request.GET.category %}<p class="muted">У попередніх картках немає підтверджених полів «суддя» та «категорія». За таких фільтрів картки можуть не відображатися; спробуй пошук за статтею або обставинами.</p>{% endif %}
+  {% if preliminary_hits %}
+  <div class="v8-candidates">
+    {% for hit in preliminary_hits %}
+    <article class="v8-candidate">
+      <div class="v8-candidate-title"><div><span class="v8-case-id">ЄДРСР ID: {{ hit.record.case_id }}</span> <span class="v8-unverified">{% if hit.record.is_synthetic %}СИНТЕТИЧНА{% else %}НЕПІДТВЕРДЖЕНА КАРТКА{% endif %}</span></div>
+        <span class="v8-match-count">{% if hit.lexical_points %}{{ hit.lexical_points }} лекс. ознак{% else %}Збіг за фільтрами{% endif %}</span>
+      </div>
+      <p class="v8-case-meta">Ст. {{ hit.record.article|default:'—' }}{% if hit.record.part %}, ч. {{ hit.record.part }}{% endif %} · {{ hit.record.decision_date|date:'d.m.Y'|default:'Дата невідома' }} · {{ hit.record.court|default:'Суд не встановлено' }}</p>
+      <p>{{ hit.excerpt|default:'Опис ще не заповнено' }}</p>
+      {% if hit.matched_signals %}<p class="v8-signals">Знайдені фрази: {{ hit.matched_signals|join:', ' }}</p>{% endif %}
+      <div class="v8-card-actions">
+        {% if request.user.is_staff %}<a class="secondary-button" href="{% url 'legal_ai:record' hit.record.case_id %}">Перевірити документ</a>{% endif %}
+        {% if hit.record.safe_source_url and not hit.record.is_synthetic %}<a class="text-link" href="{{ hit.record.safe_source_url }}" target="_blank" rel="noopener noreferrer">Перейти до адреси ЄДРСР</a>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% elif preliminary_total and not preliminary_filtered %}
+  <div class="empty-state"><h3>Запусти пошук карток</h3><p>Вкажи фактичні обставини чи статтю або скористайся кнопкою пробного запиту. Неперевірені описи не відображаються як юридичні висновки.</p></div>
+  {% elif preliminary_total %}
+  <div class="empty-state"><h3>За чинними фільтрами кандидатів немає</h3><p>Спробуй прибрати фільтр дати, частини статті або скоротити опис до найважливіших фактів. Не роби висновків про відсутність судової практики з цього результату.</p></div>
+  {% else %}
+  <div class="empty-state"><h3>Попередні картки ще не завантажено</h3><p>Адміністратор може імпортувати комплект із 100 анотацій, не позначаючи їх перевіреними.</p>
+    {% if request.user.is_staff %}<form method="post" action="{% url 'load-preliminary-corpus' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="primary-button">Імпортувати 100 карток</button></form>{% endif %}
+  </div>
+  {% endif %}
+  {% if preliminary_meta.truncated_scan %}<div class="v8-alert">Перегляд обмежений першими 1200 записами. Уточни критерії.</div>{% endif %}
+  {% if preliminary_meta.limited_results %}<p class="muted">Знайдено більше 30 кандидатів. Уточни запит для коротшого списку.</p>{% endif %}
+</section>
+{% endblock %}

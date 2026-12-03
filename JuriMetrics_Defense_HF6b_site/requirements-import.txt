@@ -1,0 +1,2 @@
+# Optional PDF text-layer import; no OCR or online service.
+pypdf>=6,<7

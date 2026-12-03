@@ -1,0 +1,15 @@
+/* v15 client-specific accessibility and mobile safe-area adjustments. */
+@media (max-width: 720px) {
+  .ux-mobile-dock {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .page-content {
+    padding-bottom: max(84px, calc(76px + env(safe-area-inset-bottom)));
+    overflow-wrap: anywhere;
+  }
+  input, textarea, select, button { font-size: max(16px, 1em); }
+  table { display: block; max-width: 100%; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

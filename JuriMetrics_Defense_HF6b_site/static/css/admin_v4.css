@@ -1,0 +1,9 @@
+:root {--primary:#14223d;--secondary:#0c162a;--accent:#9fb9ff;--header-color:#f3f6ff;--header-bg:#111e35;--header-link-color:#b4d2ff;--link-fg:#3668d3;--link-hover-color:#20459c;--selected-bg:#eaf1ff;--selected-row:#f4f7fd;--body-bg:#f4f7fb}
+#header {padding:14px 26px;background:#111e35;border-bottom:2px solid #5e82db}
+.juri-admin-logo{color:#fff!important;text-decoration:none;font-weight:800;font-size:24px;letter-spacing:-.6px}.juri-admin-logo span{color:#7fe1d6}.juri-admin-logo small{font-weight:550;color:#a7bde2;font-size:10px;letter-spacing:1.6px;margin-left:12px}
+#content {max-width:1320px;margin:0 auto}#content h1{font-weight:750;letter-spacing:-.5px}
+.module {border:1px solid #dce6f4;border-radius:12px;overflow:hidden;box-shadow:0 5px 19px rgba(20,43,84,.05)}
+.module h2,.module caption,.inline-group h2{background:#183258;color:#fff}
+.button, input[type=submit],input[type=button],.submit-row input{border-radius:7px}
+#nav-sidebar {background:#eef3fb;border-right:1px solid #dce6f4}
+#nav-sidebar .current-model {background:#e0ebfc}

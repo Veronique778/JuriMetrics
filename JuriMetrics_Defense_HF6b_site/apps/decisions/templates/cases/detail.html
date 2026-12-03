@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Справа {{ court_case.case_number }} — JuriMetrics{% endblock %}
+{% block breadcrumb %}Картка справи{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">КАРТКА ПЕРЕВІРЕНОЇ СПРАВИ</p><h1>{{ court_case.case_number }}</h1><p class="muted">Юрисдикція: {{ court_case.jurisdiction }} · статус: {{ court_case.get_verification_status_display }}</p></div>
+</section>
+{% if court_case.verification_status != "verified" %}<div class="notice" role="note">Метадані справи не підтверджено. Перевірте першоджерело перед юридичним порівнянням.</div>{% endif %}
+<section class="detail-grid">
+    <article class="panel"><h2>Метадані справи</h2><dl class="metadata">
+        <dt>Зовнішній ідентифікатор</dt><dd>{{ court_case.external_id|default:"Не вказано" }}</dd>
+        <dt>Стаття / частина</dt><dd>{% if court_case.article %}{{ court_case.article }}{% if court_case.article_part %} / {{ court_case.article_part }}{% endif %}{% else %}Не вказано{% endif %}</dd>
+        <dt>Категорія</dt><dd>{{ court_case.category|default:"Не вказано" }}</dd>
+        <dt>Суд</dt><dd>{{ court_case.court_name|default:"Не вказано" }}</dd>
+        <dt>Дата події</dt><dd>{{ court_case.event_date|default:"Не вказано" }}</dd>
+        <dt>Дата провадження</dt><dd>{{ court_case.proceeding_date|default:"Не вказано" }}</dd>
+        <dt>Повнота полів</dt><dd>{{ court_case.completeness_percent }}%</dd>
+    </dl></article>
+    <article class="panel"><h2>Обставини</h2>
+        {% if court_case.circumstances %}<p class="prose">{{ court_case.circumstances }}</p>{% else %}<p class="muted">Опис не надано.</p>{% endif %}
+        {% if court_case.features %}<dl class="metadata">{% for key, value in court_case.features.items %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+    </article>
+</section>
+<section class="panel table-panel">
+    <h2>Пов'язані судові рішення</h2>
+    {% if decisions %}
+    <div class="table-scroll"><table><thead><tr><th>Ідентифікатор</th><th>Стаття</th><th>Дата</th><th>Суд</th><th>Результат</th><th>Джерело</th></tr></thead><tbody>
+    {% for decision in decisions %}<tr><td><a href="{% url 'decision-detail' decision.pk %}">{{ decision.case_number }}</a></td><td>{{ decision.article }}{% if decision.article_part %}, ч. {{ decision.article_part }}{% endif %}</td><td>{{ decision.decision_date|default:"—" }}</td><td>{{ decision.court_name|default:"—" }}</td><td>{{ decision.outcome|default:"Не вказано" }}</td><td>{% if decision.source_url %}<a href="{{ decision.source_url }}" target="_blank" rel="noopener noreferrer">Першоджерело</a>{% else %}Не вказано{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><p>Рішень, пов'язаних із цією справою, немає.</p></div>{% endif %}
+</section>
+{% endblock %}

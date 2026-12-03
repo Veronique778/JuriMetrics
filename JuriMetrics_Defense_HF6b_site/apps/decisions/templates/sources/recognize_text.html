@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Розпізнавання тексту рішення — JuriMetrics{% endblock %}
+{% block breadcrumb %}Розпізнавання тексту{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">ПОПЕРЕДНЄ РОЗПІЗНАВАННЯ</p><h1>Вставити текст рішення</h1>
+        <p class="muted">Локальні регулярні правила виділяють лише явно вказані реквізити. Текст не передається зовнішнім сервісам і не зберігається, доки ви не перевірите поля та не підтвердите збереження.</p>
+    </div>
+</section>
+{% if not save_form %}
+<section class="panel">
+    <form method="post">
+        {% csrf_token %}
+        {{ preview_form.as_p }}
+        <div class="form-actions"><button class="primary-button" type="submit" name="action" value="preview">Розпізнати й переглянути</button></div>
+    </form>
+</section>
+{% endif %}
+{% if extracted %}
+<section class="panel">
+    <h2>Результат розпізнавання</h2>
+    <p class="notice">Усі значення нижче потребують перевірки людиною. Кодекс показується як орієнтир і не має окремого поля в моделі. Категорію результату та процесуальний контекст не визначаємо автоматично.</p>
+    <div class="table-scroll"><table><thead><tr><th>Поле</th><th>Знайдене значення</th><th>Статус</th><th>Фрагмент-підстава</th></tr></thead><tbody>
+    {% for field, item in extracted.items %}<tr>
+        <th scope="row">{% if field == "case_number" %}Номер справи{% elif field == "article" %}Стаття{% elif field == "article_part" %}Частина статті{% elif field == "decision_date" %}Дата рішення{% elif field == "court_name" %}Суд{% elif field == "judge_name" %}Суддя{% elif field == "legal_code" %}Кодекс{% elif field == "category" %}Категорія{% elif field == "procedural_context" %}Процесуальний контекст{% elif field == "outcome" %}Результат{% elif field == "source_identifier" %}Ідентифікатор джерела{% else %}Посилання на джерело{% endif %}</th>
+        <td>{{ item.value|default:"—" }}</td>
+        <td>{% if item.status == "explicit" %}Явно знайдено; підтвердьте{% elif item.status == "needs_confirmation" %}Знайдено; тип/коректність дати потрібно підтвердити{% else %}Не знайдено{% endif %}</td>
+        <td>{{ item.evidence|default:"—" }}</td>
+    </tr>{% endfor %}
+    </tbody></table></div>
+</section>
+<section class="panel">
+    <h2>Перевірити й зберегти запис</h2>
+    <p class="muted">Виправте автоматично заповнені значення або внесіть решту вручну. Збережений запис матиме статус «не перевірено»; оригінальне джерело не вигадується. Позначте демонстраційний текст синтетичним.</p>
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save">
+        {{ save_form.as_p }}
+        <div class="form-actions"><button class="primary-button" type="submit">Підтвердити та зберегти</button><a class="text-link" href="{% url 'decision-recognition' %}">Почати заново</a></div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

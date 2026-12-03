@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Чутливість аналізу — JuriMetrics{% endblock %}
+{% block breadcrumb %}Мої дослідження / Чутливість{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ПЕРЕВІРКА СТІЙКОСТІ</p><h1>Чутливість до порогу</h1><p class="muted">{{ project.title }} · базовий запуск #{{ original.pk }}</p></div></section>
+{% if error_message %}<div class="notice error" role="alert">{{ error_message }}</div>{% endif %}
+<section class="panel">
+    <p>Повторний розрахунок використовує той самий збережений набір входу та змінює лише поріг подібності. До 200 записів; для кожного порогу створюється окремий запуск із хешем параметрів і даних.</p>
+    <p class="muted">Поріг є дослідницьким параметром. Зміна показників не доводить юридичної суперечності або неправомірної поведінки.</p>
+    <form method="post" class="form-grid">{% csrf_token %}{{ form.as_p }}<button class="primary-button" type="submit">Розрахувати стійкість</button></form>
+</section>
+{% if sensitivity_runs %}
+<section class="panel">
+    <h2>Результати одного запуску чутливості</h2>
+    {% if sensitivity_sensitive %}<p class="notice" role="note">Показники або кількість порівнюваних записів змінилися між заданими порогами. Інтерпретуйте висновок як чутливий до параметра.</p>{% else %}<p class="notice" role="note">У заданому наборі порогів кількість та наведені описові показники не змінилися.</p>{% endif %}
+    <div class="table-scroll"><table><thead><tr><th>Поріг</th><th>Запуск</th><th>Кандидатів</th><th>Порівнюваних</th><th>Нормована ентропія</th><th>Парна розбіжність</th><th>Кандидати до огляду</th><th>Хеш</th></tr></thead><tbody>
+    {% for run in sensitivity_runs %}<tr><td>{{ run.criteria.similarity_threshold }}</td><td>#{{ run.pk }}</td><td>{{ run.sample_size }}</td><td>{{ run.eligible_sample_size }}</td><td>{{ run.result.metrics.normalizedEntropy|default:"—" }}</td><td>{{ run.result.metrics.pairwiseDisagreement|default:"—" }}</td><td>{{ run.result.candidateDiscrepancies|length }}</td><td><code>{{ run.data_digest|slice:":12" }}</code></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% for run in sensitivity_runs %}{% if run.result.candidateDiscrepancies %}<h3>Кандидатні пари при порозі {{ run.criteria.similarity_threshold }}</h3><ul>{% for pair in run.result.candidateDiscrepancies %}<li><a href="{% url 'decision-detail' pair.caseAId %}">{{ pair.caseAId }}</a> / <a href="{% url 'decision-detail' pair.caseBId %}">{{ pair.caseBId }}</a> · {{ pair.outcomeA }} / {{ pair.outcomeB }} · {{ pair.similarity|floatformat:3 }} — кандидат для людської правової перевірки</li>{% endfor %}</ul>{% endif %}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

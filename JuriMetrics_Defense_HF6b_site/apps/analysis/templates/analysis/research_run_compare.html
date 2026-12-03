@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Порівняння запусків — JuriMetrics{% endblock %}
+{% block breadcrumb %}Мої дослідження / Порівняння запусків{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ВІДТВОРЮВАНІСТЬ</p><h1>Порівняння запусків</h1><p class="muted">{{ project.title }}</p></div></section>
+{% if error_message %}<div class="notice error" role="alert">{{ error_message }}</div>{% endif %}
+<section class="panel"><form method="get" class="form-grid">
+    <label for="run-a">Перший запуск</label><select id="run-a" name="run_a" required>{% for run in runs %}<option value="{{ run.pk }}" {% if request.GET.run_a == run.pk|stringformat:"s" %}selected{% endif %}>#{{ run.pk }} · {{ run.created_at|date:"d.m.Y H:i" }} · n={{ run.sample_size }}</option>{% endfor %}</select>
+    <label for="run-b">Другий запуск</label><select id="run-b" name="run_b" required>{% for run in runs %}<option value="{{ run.pk }}" {% if request.GET.run_b == run.pk|stringformat:"s" %}selected{% endif %}>#{{ run.pk }} · {{ run.created_at|date:"d.m.Y H:i" }} · n={{ run.sample_size }}</option>{% endfor %}</select>
+    <button class="primary-button" type="submit">Порівняти</button>
+</form></section>
+{% if comparison %}<section class="panel"><h2>Зміни входу та налаштувань</h2>
+<ul><li>Критерії змінено: {{ comparison.criteria_changed|yesno:"так,ні" }}</li><li>Методика змінена: {{ comparison.methodology_changed|yesno:"так,ні" }}</li><li>Контрольний хеш змінився: {{ comparison.digest_changed|yesno:"так,ні" }}</li><li>Додані ідентифікатори: {{ comparison.added_case_ids|join:", "|default:"немає" }}</li><li>Вилучені ідентифікатори: {{ comparison.removed_case_ids|join:", "|default:"немає" }}</li></ul>
+<h2>Порівняння описових метрик</h2><div class="table-scroll"><table><thead><tr><th>Метрика</th><th>Запуск #{{ comparison.run_a.pk }}</th><th>Запуск #{{ comparison.run_b.pk }}</th></tr></thead><tbody>{% for key, value_a, value_b in comparison.metrics %}<tr><td>{{ key }}</td><td>{{ value_a|default:"—" }}</td><td>{{ value_b|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3">Метрики відсутні.</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Це механічне порівняння збережених запусків; відмінності не є причинним або правовим висновком.</p></section>{% endif %}
+{% endblock %}

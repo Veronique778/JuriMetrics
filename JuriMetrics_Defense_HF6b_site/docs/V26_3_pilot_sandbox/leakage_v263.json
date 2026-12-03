@@ -1,0 +1,44 @@
+{
+ "docs": 1986,
+ "counts": {
+  "docs": 1986,
+  "qualification_formula_in_input": 205,
+  "production:stems_total": 298821,
+  "production:target_title_all_words": 267,
+  "production:target_title_phrase": 126,
+  "v262:stems_total": 298820,
+  "v262:target_title_all_words": 267,
+  "v262:target_title_phrase": 126,
+  "v263:stems_total": 289444,
+  "v263:target_title_all_words": 121,
+  "v263:target_title_phrase": 0,
+  "v263:too_short_after_prep": 3
+ },
+ "rates": {
+  "qualification_formula_in_input": 0.1032,
+  "production:target_title_all_words": 0.1344,
+  "production:target_title_phrase": 0.0634,
+  "v262:target_title_all_words": 0.1344,
+  "v262:target_title_phrase": 0.0634,
+  "v263:target_title_all_words": 0.0609,
+  "v263:target_title_phrase": 0.0,
+  "v263:too_short_after_prep": 0.0015
+ },
+ "examples_doc_ids": {
+  "v263_all_words": [
+   "133431882",
+   "133434138",
+   "133461568",
+   "133822061",
+   "133836085",
+   "133880062",
+   "134258100",
+   "134352981",
+   "134603754",
+   "134816532"
+  ]
+ },
+ "title_phrases": 1175,
+ "note": "«усі слова назви» після v263 можуть лишатися, коли обставини описано тими самими словами не суцільною фразою (напр. «керував … у стані сп'яніння») — це факти, а не кваліфікація; така підмножина звітується окремо як вторинна кінцева точка протоколу",
+ "verified_criminal_admin": 5270
+}

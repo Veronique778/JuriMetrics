@@ -1,0 +1,55 @@
+{
+ "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
+ "python": "3.13.14",
+ "cpu_count": 2,
+ "sizes": [
+  {
+   "n": 300,
+   "import_s": 1.12,
+   "import_ms_per_doc": 3.73,
+   "light_rows_cold_s": 0.003,
+   "search_median_s": 0.0401,
+   "search_max_s": 0.0511,
+   "ai_ask_median_s": 0.0756,
+   "ai_ask_max_s": 0.0766,
+   "cohort_build_s": 0.02,
+   "jurimetry_s": 0.54,
+   "jurimetry_cases": 300,
+   "jurimetry_pairs": 44850,
+   "jurimetry_boot": 200,
+   "db_mb": 3.8
+  },
+  {
+   "n": 1500,
+   "import_s": 6.31,
+   "import_ms_per_doc": 4.2,
+   "light_rows_cold_s": 0.015,
+   "search_median_s": 0.1678,
+   "search_max_s": 0.1736,
+   "ai_ask_median_s": 0.3711,
+   "ai_ask_max_s": 0.3842,
+   "cohort_build_s": 0.14,
+   "jurimetry_s": 9.82,
+   "jurimetry_cases": 1500,
+   "jurimetry_pairs": 1124250,
+   "jurimetry_boot": 100,
+   "db_mb": 18.2
+  },
+  {
+   "n": 4000,
+   "import_s": 18.53,
+   "import_ms_per_doc": 4.63,
+   "light_rows_cold_s": 0.042,
+   "search_median_s": 0.451,
+   "search_max_s": 0.4728,
+   "ai_ask_median_s": 1.0338,
+   "ai_ask_max_s": 1.053,
+   "cohort_build_s": 0.4,
+   "jurimetry_s": 11.14,
+   "jurimetry_cases": 1500,
+   "jurimetry_pairs": 1124250,
+   "jurimetry_boot": 100,
+   "db_mb": 48.5
+  }
+ ]
+}

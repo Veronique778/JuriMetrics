@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Навчання ШІ · JuriMetrics{% endblock %}
+{% block breadcrumb %}AI / черга юридичної розмітки{% endblock %}
+{% block content %}
+<p class="v102-quality-link"><a class="secondary-button" href="{% url 'legal_ai:quality_lab' %}">Операційна перевірка джерел →</a></p>
+<section class="page-heading">
+  <div><p class="eyebrow">HUMAN-IN-THE-LOOP · ДОСЛІДНИЦЬКИЙ МОДУЛЬ</p>
+    <h1>Лабораторія навчання ШІ</h1>
+    <p class="muted">Порівнюй два документи, підтверджуй джерела, став юридично обґрунтовані мітки. Для навчання необхідні незалежні оцінки двох рецензентів і перевірені джерела.</p>
+  </div>
+  <div class="v10-head-actions"><a class="secondary-button" href="{% url 'legal_ai:semantic' %}">Семантичний пошук v10</a><a class="secondary-button" href="{% url 'legal_ai:training' %}">Готовність до навчання →</a></div>
+</section>
+<section class="metrics" aria-label="Статус підготовки даних">
+  <article class="metric-card"><span class="metric-label">Рішень у корпусі</span><strong class="metric-value">{{ stats.cases }}</strong><span class="metric-note">Імпортовані картки</span></article>
+  <article class="metric-card"><span class="metric-label">Пар-кандидатів</span><strong class="metric-value">{{ stats.pairs }}</strong><span class="metric-note">Відібрані для розмітки</span></article>
+  <article class="metric-card"><span class="metric-label">Перевірені оригінали</span><strong class="metric-value">{{ stats.training_ready_cases }}</strong><span class="metric-note">Придатні за формальними вимогами</span></article>
+  <article class="metric-card"><span class="metric-label">Ручні мітки</span><strong class="metric-value">{{ stats.current_reviews }}</strong><span class="metric-note">Актуальні, ще не обов'язково навчальні</span></article>
+  <article class="metric-card"><span class="metric-label">Готові до навчання</span><strong class="metric-value">{{ stats.training_ready_pairs }}</strong><span class="metric-note">Дві незалежні оцінки + обидва джерела</span></article>
+  <article class="metric-card"><span class="metric-label">Застарілі мітки</span><strong class="metric-value">{{ stats.stale_reviews }}</strong><span class="metric-note">Зміни в даних після розмітки</span></article>
+</section>
+<section class="panel ai-alert">
+  <h2>Як тут навчати нейромережу?</h2>
+  <p>Відкрий пару нижче → прочитай оригінали → підтвердь кожне рішення у його картці → повернися до пари → надай незалежну оцінку. Друга людина оцінює ту саму пару окремо; спірні пари вирішує третій рецензент. Результат рішення не використовуй як ознаку схожості.</p>
+  <p class="muted">{% if model_available %}<span class="ai-yes">Локальна модель, навчена на перевіреному наборі, доступна для оцінювання пар.</span>{% else %}<span class="ai-warning">Навченої на реальних рішеннях моделі наразі немає.</span>{% endif %} Після достатньої незалежної розмітки запусти в PowerShell <code>python manage.py ai_status</code>, <code>python manage.py export_legal_ai</code> і <code>python manage.py train_legal_ai --epochs 40</code>. Поки дані не готові, навчання безпечно блокується.</p>
+</section>
+<section class="panel">
+ <div class="section-heading"><div><h2>Черга розмітки</h2><p class="muted">Автоматичний рейтинг — лише підказка для порядку перевірки, не юридичний висновок.</p></div></div>
+ <form method="get" class="ai-filter" role="search">
+  <label>Пошук за ID <input type="search" name="q" value="{{ q }}" placeholder="140184573" maxlength="100"></label>
+  {% if request.user.is_superuser %}<label>Статус
+   <select name="status"><option value="">Усі</option>
+    <option value="pending" {% if status == 'pending' %}selected{% endif %}>Очікують</option>
+    <option value="similar" {% if status == 'similar' %}selected{% endif %}>Зіставні</option>
+    <option value="different" {% if status == 'different' %}selected{% endif %}>Не зіставні</option>
+    <option value="unknown" {% if status == 'unknown' %}selected{% endif %}>Недостатньо даних</option>
+    <option value="stale" {% if status == 'stale' %}selected{% endif %}>Застарілі</option>
+   </select></label>{% endif %}
+  <label>Пріоритет <select name="priority"><option value="">Усі</option>
+    <option value="ВИСОКИЙ" {% if priority == 'ВИСОКИЙ' %}selected{% endif %}>Високий</option>
+    <option value="СЕРЕДНІЙ" {% if priority == 'СЕРЕДНІЙ' %}selected{% endif %}>Середній</option>
+    <option value="НИЗЬКИЙ" {% if priority == 'НИЗЬКИЙ' %}selected{% endif %}>Низький</option>
+   </select></label><button type="submit">Фільтрувати</button>
+ </form>
+ <div class="table-scroll"><table><thead><tr><th>Пара</th><th>Критерії / пріоритет</th><th>Ручна мітка</th><th>Стан джерел</th><th></th></tr></thead>
+  <tbody>{% for pair in page_obj %}
+  <tr><td><a href="{% url 'legal_ai:pair' pair.pk %}">{{ pair.left_id }} / {{ pair.right_id }}</a></td>
+  <td>{% if pair.vote_summary.state == "agreed" or pair.vote_summary.state == "disputed" or pair.vote_summary.state == "adjudicated" %}{{ pair.priority }}{% else %}За пріоритетом черги{% endif %}{% if pair.vote_summary.state == "agreed" or pair.vote_summary.state == "disputed" or pair.vote_summary.state == "adjudicated" %}{% if pair.similarity_hint != None %} · текст {{ pair.similarity_hint|floatformat:2 }}{% endif %}{% endif %}</td>
+  <td>{% if not pair.my_voted %}<span class="muted">Очікує твоєї незалежної оцінки</span>{% elif pair.vote_summary.state == "need_two" %}Мою оцінку збережено{% else %}{{ pair.vote_summary.state }}{% endif %}</td>
+  <td>{% if pair.my_voted and pair.training_ready %}<span class="ai-yes">готові</span>{% else %}<span class="ai-warning">потребує перевірки</span>{% endif %}</td>
+  <td><a class="secondary-button" href="{% url 'legal_ai:pair' pair.pk %}">Відкрити</a></td></tr>
+  {% empty %}<tr><td colspan="5">Пари за заданими фільтрами не знайдено.</td></tr>{% endfor %}</tbody></table></div>
+ <div class="pagination"><span>Сторінка {{ page_obj.number }} із {{ page_obj.paginator.num_pages }}</span>
+  <div>{% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&status={{ status|urlencode }}&priority={{ priority|urlencode }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}
+   {% if page_obj.has_next %} <a href="?q={{ q|urlencode }}&status={{ status|urlencode }}&priority={{ priority|urlencode }}&page={{ page_obj.next_page_number }}">Далі →</a>{% endif %}</div>
+ </div>
+</section>
+{% endblock %}

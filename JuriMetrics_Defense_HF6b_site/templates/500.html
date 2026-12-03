@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Тимчасова помилка — JuriMetrics{% endblock %}
+{% block content %}<section class="panel empty-state"><p class="eyebrow">500</p><h1>Сталася внутрішня помилка</h1><p>Помилку зафіксовано. Спробуйте пізніше; внутрішні діагностичні дані не показуються на сторінці.</p><a class="secondary-button" href="{% url 'dashboard' %}">На головну</a></section>{% endblock %}

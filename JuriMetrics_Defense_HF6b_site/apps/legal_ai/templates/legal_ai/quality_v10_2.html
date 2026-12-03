@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Якість даних · JuriMetrics v10.2{% endblock %}
+{% block breadcrumb %}AI / операційна перевірка джерел{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/quality_v10_2.css' %}">
+<section class="page-heading"><div>
+ <p class="eyebrow">EVIDENCE-FIRST WORKFLOW · v10.2</p>
+ <h1>Центр якості навчальних даних</h1>
+ <p class="muted">Які документи перевіряти першими. Пріоритет визначається пропусками в метаданих і кількістю пов’язаних пар; це не результат юридичного аналізу та не оцінка нейромережі.</p>
+</div><a class="secondary-button" href="{% url 'legal_ai:training' %}">Готовність до навчання</a></section>
+<section class="metrics">
+ <article class="metric-card"><span class="metric-label">Записів</span><strong class="metric-value">{{ report.record_count }}</strong></article>
+ <article class="metric-card"><span class="metric-label">Повністю готових карток</span><strong class="metric-value">{{ report.ready_record_count }}</strong></article>
+ <article class="metric-card"><span class="metric-label">Пар для експертів</span><strong class="metric-value">{{ report.candidate_pair_count }}</strong></article>
+ <article class="metric-card"><span class="metric-label">Готових навчальних пар</span><strong class="metric-value">{{ report.ready_pair_count }}</strong></article>
+</section>
+<section class="quality-v102-info panel"><h2>Що потрібно зробити, щоб ШІ навчився на реальних справах?</h2>
+ <ol><li>Відкрий документ із черги та звір його з першоджерелом.</li>
+ <li>Підтвердь повний текст, обставини та застосовну редакцію закону.</li>
+ <li>Попроси двох незалежних перевіряльників розмітити зіставність пар — без підказок ШІ.</li>
+ <li>Коли перевірка готовності дозволить, запускай експорт, а потім навчання.</li></ol>
+ <p class="muted">Автоматичне підтвердження джерел, підміна справ та присвоєння навчальних міток тут заборонені.</p>
+</section>
+<section class="panel"><div class="section-heading"><div><h2>Пріоритетна черга рішень</h2>
+<p class="muted">Показано перші {{ report.queue|length }} з {{ report.queue_size }} непідготовлених записів. Бал визначає лише корисність порядку перевірки.</p></div></div>
+<div class="table-scroll"><table class="v102-table"><thead><tr><th>ID</th><th>Пар-кандидатів</th><th>Критичних полів</th><th>Пріоритет</th><th>Перша дія</th><th></th></tr></thead><tbody>
+{% for item in report.queue %}<tr>
+ <td><code>{{ item.id }}</code></td><td>{{ item.candidate_pairs }}</td><td>{{ item.gap_count }}</td>
+ <td>{{ item.priority_points }}</td><td>{{ item.next_step }}</td>
+ <td><a class="secondary-button" href="{% url 'legal_ai:record' item.id %}">Перевірити</a></td>
+</tr>{% empty %}<tr><td colspan="6">Усі картки формально готові. Зовнішня юридична перевірка однаково потрібна.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel"><h2>Поширені блокери</h2>
+<div class="quality-v102-chips">{% for name,count in report.record_blockers.items %}<span class="v102-chip"><b>{{ name }}</b><span>{{ count }}</span></span>{% empty %}<p>Пропусків не виявлено.</p>{% endfor %}</div>
+</section>
+<section class="panel"><h2>Експорт черги без приватних текстів</h2>
+<p>Запусти в терміналі <code>python manage.py ai_review_plan --csv</code>. CSV міститиме ідентифікатори, відсутні поля й наступну дію — без повних текстів або оцінок інших експертів.</p>
+</section>
+{% endblock %}

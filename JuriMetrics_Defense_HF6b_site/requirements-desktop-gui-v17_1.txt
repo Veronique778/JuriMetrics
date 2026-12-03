@@ -1,0 +1,2 @@
+# Optional: application opens in the normal browser if unavailable.
+pywebview>=6.0,<7

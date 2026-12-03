@@ -1,0 +1,4 @@
+# Optional computation tools for the JuriMetrics network trained from scratch.
+# Install with --only-binary=:all:; this file does not fetch pretrained weights.
+-r requirements-desktop-ml-v17_1.txt
+torch>=2.6,<3

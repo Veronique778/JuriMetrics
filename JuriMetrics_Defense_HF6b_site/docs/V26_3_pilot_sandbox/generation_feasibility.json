@@ -1,0 +1,77 @@
+{
+ "corpus_tokens_train": 18498056,
+ "compute_optimal_params_non_embedding": 924902,
+ "measured_tokens_per_s_size_s": 2392,
+ "cpu_threads": 2,
+ "ram_total_mb": 8023.640625,
+ "hours_available": 6.0,
+ "sizes": [
+  {
+   "name": "tiny",
+   "d": 128,
+   "layers": 2,
+   "params_non_embedding": 393216,
+   "tokens_per_param": 47.0,
+   "chinchilla_ok": true,
+   "train_flops_one_epoch": 43600000000000.0,
+   "adam_state_gb": 0.039,
+   "hours_per_epoch_this_pc": 0.48,
+   "epochs_in_budget": 12.5
+  },
+  {
+   "name": "small",
+   "d": 192,
+   "layers": 4,
+   "params_non_embedding": 1769472,
+   "tokens_per_param": 10.5,
+   "chinchilla_ok": false,
+   "train_flops_one_epoch": 196000000000000.0,
+   "adam_state_gb": 0.077,
+   "hours_per_epoch_this_pc": 2.15,
+   "epochs_in_budget": 2.79
+  },
+  {
+   "name": "medium",
+   "d": 256,
+   "layers": 6,
+   "params_non_embedding": 4718592,
+   "tokens_per_param": 3.9,
+   "chinchilla_ok": false,
+   "train_flops_one_epoch": 524000000000000.0,
+   "adam_state_gb": 0.141,
+   "hours_per_epoch_this_pc": 5.73,
+   "epochs_in_budget": 1.05
+  },
+  {
+   "name": "large",
+   "d": 512,
+   "layers": 8,
+   "params_non_embedding": 25165824,
+   "tokens_per_param": 0.7,
+   "chinchilla_ok": false,
+   "train_flops_one_epoch": 2790000000000000.0,
+   "adam_state_gb": 0.534,
+   "hours_per_epoch_this_pc": 30.55,
+   "epochs_in_budget": 0.2
+  }
+ ],
+ "real_supervision_available": {
+  "question_answer_pairs": 0,
+  "note": "реальних пар «запит людини → перевірена відповідь» немає; збираються лише через legal26.annotation (добровільно, анонімно, після схвалення протоколу); генерувати їх ШІ заборонено"
+ },
+ "conclusion": [
+  "корпус ≈ 18.5 млн токенів → обчислювально-оптимальна модель ≈ 0.9 млн параметрів без вкладень; це рівень «tiny/small» — вона може вивчити статистику мови рішень, але не здатність міркувати й відповідати",
+  "авторегресивна модель, навчена продовжувати тексти рішень, відповідала б «у стилі суду» без зв'язку з фактами запиту — для юридичної відповіді неприйнятно (ризик вигаданих обставин, статей, результатів)",
+  "encoder-decoder потребує реальних пар вхід → вихід; єдині природні пари в корпусі (мотивувальна → резолютивна частина) навчали б «передбачати рішення суду», що виходить за межі дослідження й несе ризик витоку мітки",
+  "отже: відповідь формується доказово (дослівні фрагменти підтверджених рішень + обчислені величини + гіпотези перевірених моделей); генеративна модель — лише дослідницький експеримент (перплексія), не для відповідей"
+ ],
+ "research_experiment_if_run": {
+  "model": "JM-Causal tiny/small (той самий токенізатор BPE, каузальна маска), навчання з нуля на train-документах",
+  "metrics": "перплексія на відкладених документах проти частотної моделі та тієї самої мережі з випадковими вагами",
+  "forbidden_use": "вихід моделі не показується як відповідь і не подається в Cognitive Engine"
+ },
+ "source_files": {
+  "tokens_meta": "/home/claude/jml/tokens/tokens_meta.json",
+  "resources": "/home/claude/jml/resources.json"
+ }
+}

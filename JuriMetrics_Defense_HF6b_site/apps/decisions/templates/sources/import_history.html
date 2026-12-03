@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Історія імпортів — JuriMetrics{% endblock %}
+{% block breadcrumb %}Історія імпортів{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div><p class="eyebrow">ПОХОДЖЕННЯ НАБОРІВ</p><h1>Історія імпортів</h1><p class="muted">Повний перелік пакетів із форматом, файлом, підсумком і помилками. Доступ доступний лише Django staff.</p></div>
+    <a class="primary-button" href="{% url 'decision-import' %}">Новий імпорт</a>
+</section>
+<section class="panel table-panel">
+    {% if page_obj.object_list %}
+    <div class="table-scroll"><table>
+        <thead><tr><th>Час</th><th>Файл</th><th>Джерело / версія</th><th>Формат</th><th>Оброблено</th><th>Прийнято</th><th>Дублікати</th><th>Відхилено</th><th>Оператор</th><th>Стан / помилки</th></tr></thead>
+        <tbody>
+        {% for batch in page_obj %}
+        <tr>
+            <td>{{ batch.imported_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ batch.original_filename|default:"Не вказано" }}</td>
+            <td>{{ batch.source }}{% if batch.dataset_version %}<br>{{ batch.dataset_version }}{% endif %}</td>
+            <td>{{ batch.get_import_format_display }}</td>
+            <td>{{ batch.processed_count }}</td>
+            <td>{{ batch.accepted_count }}</td>
+            <td>{{ batch.duplicate_count }}</td>
+            <td>{{ batch.rejected_count }}</td>
+            <td>{{ batch.uploaded_by|default:"—" }}</td>
+            <td>{{ batch.get_status_display }}{% if batch.errors %}<details><summary>Помилки ({{ batch.errors|length }})</summary><ul>{% for error in batch.errors %}<li>{{ error }}</li>{% endfor %}</ul></details>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Сторінки історії імпортів">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Попередня</a>{% endif %}
+        <span>Сторінка {{ page_obj.number }} із {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Наступна</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state"><h2>Імпортів ще немає</h2><p>Кожне завантаження буде збережено тут разом із підсумком і походженням.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

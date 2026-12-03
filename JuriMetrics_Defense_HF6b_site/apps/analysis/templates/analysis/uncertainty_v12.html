@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Uncertainty Index 2.0 · JuriMetrics
+{% endblock %}
+{% block breadcrumb %}Індекс невизначеності v12
+{% endblock %}
+{% block content %}
+<header class="page-header"><div>
+  <p class="v12-eyebrow">JURIMETRICS · STATISTICAL OBSERVATORY</p>
+  <h1>Uncertainty Index 2.0</h1>
+  <p>Описова ентропія результатів для однорідних груп, за заздалегідь визначеною таксономією та незалежними провадженнями.</p>
+</div></header>
+<div class="v12-alert">Цей індекс не оцінює корупцію, законність рішення або ймовірність вироку. Різні редакції закону, стадії провадження та групи обставин не об’єднуються.</div>
+{% if error %}<div class="v12-error" role="alert">{{ error }}</div>{% endif %}
+{% if summary %}
+<section class="card panel v12-panel">
+  <h2>Оберіть режим аналізу</h2>
+  <div class="v12-actions">
+    <a class="v12-tab {% if scope == 'synthetic' %}v12-tab-current{% endif %}" href="?scope=synthetic">Навчальна демонстрація — вигадані записи</a>
+    <a class="v12-tab {% if scope == 'verified' %}v12-tab-current{% endif %}" href="?scope=verified">Підтверджені локальні записи</a>
+  </div>
+  <p class="v12-small">У реальному режимі потрібні експертно перевірені повні тексти, підтверджена справа, структуровані правові метадані й мінімум {{ min_independent }} незалежних проваджень в одній групі. Без них значення індексу приховується.</p>
+  <a class="v12-download" href="?scope={{ scope }}{% if cohort %}&amp;cohort={{ cohort }}{% endif %}&amp;format=json">Завантажити агрегований JSON-звіт</a>
+</section>
+<div class="v12-metrics">
+  <div class="card v12-metric"><span>Записів на вході</span><strong>{{ summary.input_count }}</strong></div>
+  <div class="card v12-metric"><span>Пройшло початкові перевірки</span><strong>{{ summary.accepted_decisions }}</strong></div>
+  <div class="card v12-metric"><span>Груп з достатнім n</span><strong>{{ summary.eligible_groups }}</strong></div>
+</div>
+<section class="card panel v12-panel">
+  <h2>Причини виключення з дослідження</h2>
+  {% if summary.exclusion_reasons %}
+  <table class="v12-table"><thead><tr><th>Причина</th><th>Кількість</th></tr></thead><tbody>
+  {% for reason, count in summary.exclusion_reasons.items %}<tr><td>{{ reason }}</td><td>{{ count }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p>Записи не виключено за початковими перевірками.</p>{% endif %}
+</section>
+<section class="v12-stack">
+  <h2>Порівнювані групи (окремо)</h2>
+  {% for group in summary.groups %}
+  <article class="card panel v12-panel">
+    <h3>{{ group.label }}</h3>
+    <div class="v12-row"><span>Незалежних проваджень: <strong>{{ group.n }}</strong></span>
+      <span>Статус: <strong>{% if group.eligible %}достатня вибірка{% else %}недостатня вибірка{% endif %}</strong></span></div>
+    <p class="v12-small">SHA-256 маніфесту: {{ group.evidence_manifest_sha256 }}</p>
+    {% if group.eligible and not group.index %}
+      <a class="v12-tab" href="?scope={{ scope }}&amp;cohort={{ group.id }}">Розрахувати індекс для цієї групи</a>
+    {% endif %}
+    {% if group.index %}
+      <div class="v12-highlight"><span>Нормована ентропія Шеннона</span><strong>{{ group.index.normalized_entropy|floatformat:4 }}</strong>
+        <small>Bootstrap 95% (за незалежними провадженнями): {{ group.index.bootstrap_percentile_95.0 }}–{{ group.index.bootstrap_percentile_95.1 }}</small></div>
+      <table class="v12-table"><thead><tr><th>Результат</th><th>Кількість</th><th>Частка</th><th>Інтервал Вілсона, 95%</th></tr></thead><tbody>
+      {% for row in group.index.distribution %}
+      <tr><td>{{ row.label }}</td><td>{{ row.count }}</td><td>{{ row.share|floatformat:3 }}</td>
+        <td>{% if row.wilson_interval %}{{ row.wilson_interval.0 }} – {{ row.wilson_interval.1 }}{% else %}—{% endif %}</td></tr>
+      {% endfor %}</tbody></table>
+      <p class="v12-small">K = {{ group.index.classification_taxonomy_size }} фіксованих категорій. Це характеристика різноманітності результатів, не оцінка порушення.</p>
+      <ul>{% for caution in group.cautions %}<li>{{ caution }}</li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+  {% empty %}<div class="card panel v12-panel"><p>Порівнюваних груп немає. Якщо реальний корпус порожній або неповний, індекс **не обчислюється**.</p></div>
+  {% endfor %}
+</section>
+<div class="v12-alert">{{ summary.warning }}</div>
+{% endif %}
+{% endblock %}

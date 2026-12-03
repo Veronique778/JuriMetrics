@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Джерела даних — JuriMetrics{% endblock %}
+{% block breadcrumb %}Джерела даних{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ПОХОДЖЕННЯ ТА ЯКІСТЬ</p><h1>Джерела даних</h1><p class="muted">У корпусі {{ decision_count }} рішень. Повнота ЄДРСР не заявляється.</p></div></section>
+<section class="panel">
+    {% if latest_import %}<p class="notice">Останнє завантаження: {{ latest_import.imported_at|date:"d.m.Y H:i" }} · {{ latest_import.accepted_count }} прийнято · {{ latest_import.rejected_count }} відхилено · {{ latest_import.duplicate_count }} дублікатів.</p>{% endif %}
+    {% if sources %}
+    <div class="table-scroll"><table><thead><tr><th>Джерело</th><th>Версія</th><th>Тип</th><th>Рішень</th><th>Останній імпорт</th></tr></thead><tbody>
+    {% for source in sources %}<tr><td>{% if source.url %}<a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.name }}</a>{% else %}{{ source.name }}{% endif %}</td><td>{{ source.dataset_version|default:"Не вказано" }}</td><td>{% if source.is_synthetic %}<span class="badge">Синтетичні</span>{% else %}Заявлене джерело{% endif %}</td><td>{{ source.decisions.count }}</td><td>{{ source.last_import_at|default:"—" }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><h2>Джерела ще не додано</h2><p>Для першого імпорту потрібні CSV або JSON, отримані на законних підставах.</p>{% if request.user.is_staff %}<a class="secondary-button" href="{% url 'decision-import' %}">Імпортувати дані</a>{% endif %}</div>{% endif %}
+</section>
+<section class="qm-results" aria-label="Офіційні набори для імпорту">
+  <div class="qm-section-title"><div><span class="qm-kicker">ЗВІДКИ ВЗЯТИ СПРАВИ</span><h2>Офіційні джерела</h2></div></div>
+  <div class="qm-grid">
+    <article class="qm-case"><h3>ДСА · відкриті дані ЄДРСР, 2026</h3><p class="qm-excerpt">Офіційний ZIP із метаданими: номери справ, дати, ID документів, посилання. Не є корпусом повних текстів.</p><a href="https://dsa.court.gov.ua/dsa/inshe/oddata/7636/" target="_blank" rel="noopener noreferrer">Відкрити набір 2026 ↗</a></article>
+    <article class="qm-case"><h3>ДСА · відкриті дані ЄДРСР, 2025</h3><p class="qm-excerpt">Попередній рік, окреме джерело й версія даних. Повторне завантаження не повинно створювати дублікати за doc_id.</p><a href="https://dsa.court.gov.ua/dsa/inshe/oddata/879/" target="_blank" rel="noopener noreferrer">Відкрити набір 2025 ↗</a></article>
+    <article class="qm-case"><h3>ЄДРСР · пошук оригіналів</h3><p class="qm-excerpt">Ручне відкриття та перевірка повних текстів. Сайт містить обмеження автоматичного скачування й інтерактивний захист.</p><a href="https://reyestr.court.gov.ua/" target="_blank" rel="noopener noreferrer">Відкрити реєстр ↗</a></article>
+    <article class="qm-case"><h3>Верховна Рада · відкриті дані</h3><p class="qm-excerpt">Нормативні акти та редакції законів. Це довідкові матеріали, не джерело судових вироків.</p><a href="https://data.rada.gov.ua/" target="_blank" rel="noopener noreferrer">Портал законодавства ↗</a></article>
+  </div>
+  <p class="qm-note">Імпорт невеликих CSV/JSON доступний адміністратору на сторінці «Імпорт рішень». Для великих річних ZIP після завантаження файлу локально, **коли Desktop закритий**: <code>.\IMPORT_OFFICIAL_METADATA_V17_WINDOWS.bat</code>. Це імпортує лише метадані; текстовий пошук за обставинами без повних текстів буде обмеженим.</p>
+  {% if request.user.is_staff %}<p><a class="qm-ghost" href="{% url 'decision-import' %}">Імпортувати CSV/JSON →</a></p>{% endif %}
+</section>
+<section class="panel">
+    <h2>Перевірений реєстр офіційних ресурсів</h2>
+    <p class="muted">Перевірка посилань не означає наявності API, дозволу на масове збирання або перевірки кожного ресурсу для конкретного використання.</p>
+    <div class="table-scroll"><table><thead><tr><th>Ресурс</th><th>Установа / тип</th><th>Доступність</th><th>Доступ</th><th>Формат / умови</th><th>Перевірено / отримання</th><th>Обмеження</th></tr></thead><tbody>
+    {% for entry in registry_entries %}<tr>
+        <td><a href="{{ entry.homepage_url }}" target="_blank" rel="noopener noreferrer">{{ entry.name }}</a>{% if entry.dataset_url %}<br><a href="{{ entry.dataset_url }}" target="_blank" rel="noopener noreferrer">Сторінка набору / правила</a>{% endif %}</td>
+        <td>{{ entry.institution }}<br>{{ entry.get_source_type_display }}</td>
+        <td>{{ entry.get_availability_display }}</td>
+        <td>{{ entry.get_access_method_display }}</td>
+        <td>{{ entry.data_format|default:"Не перевірено" }}<br>{{ entry.usage_terms|default:"Умови використання не підтверджено" }}</td>
+        <td>Посилання: {{ entry.links_checked_at|date:"d.m.Y"|default:"не перевірено" }}<br>{{ entry.get_retrieval_status_display }}{% if entry.last_retrieval_attempt %}<br>Спроба: {{ entry.last_retrieval_attempt|date:"d.m.Y H:i" }}{% endif %}{% if entry.last_successful_retrieval %}<br>Дані: {{ entry.last_successful_retrieval|date:"d.m.Y H:i" }}{% endif %}</td>
+        <td>{{ entry.notes }}</td>
+    </tr>{% empty %}<tr><td colspan="7">Реєстр джерел поки не заповнено.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+<section class="panel"><h2>Обмеження джерел</h2><p>Імпорт не завантажує рішення з державних реєстрів і не обходить їхні обмеження. Оператор відповідає за дозвіл, ліцензію та коректність метаданих; кожен набір зберігається разом із зазначеним джерелом і версією.</p></section>
+{% endblock %}

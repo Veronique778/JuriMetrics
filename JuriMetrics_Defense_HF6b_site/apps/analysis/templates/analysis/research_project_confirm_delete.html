@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Видалити дослідження — JuriMetrics{% endblock %}
+{% block breadcrumb %}Мої дослідження / Видалення{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Видалити «{{ project.title }}»?</h1>
+    <p>Пов'язані запуски аналізу та їхні знімки залишаться в історії, але втратять зв'язок із проєктом.</p>
+    <form method="post">{% csrf_token %}<div class="form-actions"><button class="primary-button" type="submit">Підтвердити видалення</button><a class="text-link" href="{% url 'research-project-detail' project.pk %}">Скасувати</a></div></form>
+</section>
+{% endblock %}

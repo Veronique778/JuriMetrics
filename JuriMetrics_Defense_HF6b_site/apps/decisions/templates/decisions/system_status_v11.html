@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Стан системи — JuriMetrics{% endblock %}
+{% block breadcrumb %}Стан системи{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">INTEGRATION AUDIT · V11</p><h1>Стан системи</h1>
+<p class="muted">Ця сторінка показує, що реально доступно в поточній папці й базі. Вона не створює рішень і не підтверджує автентичність документів.</p></div></section>
+<div class="v11-grid">
+  <section class="panel"><h2>Основна база</h2><p class="v11-number">{{ primary }}</p><p>Судових рішень у цій базі.</p>
+    <p>З них синтетичних: <strong>{{ synthetic }}</strong>.</p><p>З локальним прапорцем перевірки: <strong>{{ verified_flags }}</strong> (не незалежний аудит).</p>
+    {% if primary == 0 %}<div class="notice">Немає даних для порівняння. ZIP не містить твоєї попередньої бази. Перенеси SQLite із попередньої версії або окремо імпортуй рішення.</div>{% endif %}
+    <a class="secondary-button" href="{% url 'decision-import' %}">Імпорт реальних документів</a>
+    <form method="post" action="{% url 'analysis-seed-demo' %}">{% csrf_token %}<button type="submit" class="secondary-button">Завантажити 3 ВИГАДАНІ приклади</button></form>
+  </section>
+  <section class="panel"><h2>Попередні картки</h2><p class="v11-number">{{ preliminary }}</p><p>Не прирівнюються до перевірених судових рішень.</p>
+    <form method="post" action="{% url 'load-preliminary-corpus' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'system-status-v11' %}"><button type="submit" class="secondary-button">Додати попередні картки</button></form>
+  </section>
+  <section class="panel"><h2>Java-аналітика</h2>
+    <p class="v11-number">{% if java.status == 'ok' %}Готова{% elif java.status == 'incompatible' %}Несумісна{% else %}Недоступна{% endif %}</p>
+    <p>Методика 1.0.0, незалежний Java-сервіс, порт 8081.</p>
+    {% if java.status != 'ok' %}<div class="notice">Запусти <code>START_JAVA_WINDOWS.bat</code> або <code>START_COMPLETE_V11_WINDOWS.bat</code> та онови сторінку. Пошук за текстом доступний і без Java.</div>{% endif %}
+  </section>
+  <section class="panel"><h2>Модель E5 та індекси</h2>
+    <p>Локальна E5: <strong>{% if e5_installed %}Папка існує (ваги слід перевірити){% else %}Не встановлена{% endif %}</strong></p>
+    <ul>{% for name, ready in indexes.items %}<li>{{ name }}: {% if ready %}файл індексу є{% else %}немає{% endif %}</li>{% endfor %}</ul>
+    <p class="muted">Наявність файлу індексу сама собою не доводить його актуальності. Для перевірки запусти <code>python scripts\system_doctor_v11.py</code>.</p>
+  </section>
+</div>
+<section class="panel"><h2>Що робити, якщо після оновлення все знову порожнє?</h2>
+<p>Кожний ZIP створює окрему папку. Для збереження попередніх рішень потрібно безпечно скопіювати файл бази з попередньої папки <strong>до першого запуску</strong>. Для цього є <code>IMPORT_OLD_DB_V11_WINDOWS.bat</code>. Скрипт відмовиться перезаписувати вже наявну базу.</p>
+<a href="{% url 'analysis' %}" class="primary-button">Перейти до пошуку й порівняння</a>
+</section>
+{% endblock %}

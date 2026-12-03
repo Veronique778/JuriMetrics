@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Доступ обмежено — JuriMetrics{% endblock %}
+{% block content %}<section class="panel empty-state"><p class="eyebrow">403</p><h1>Недостатньо прав</h1><p>Ця дія доступна лише уповноваженим користувачам.</p><a class="secondary-button" href="{% url 'dashboard' %}">На головну</a></section>{% endblock %}

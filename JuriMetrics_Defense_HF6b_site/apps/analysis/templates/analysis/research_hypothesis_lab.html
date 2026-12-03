@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Гіпотезна лабораторія{% endblock %}
+{% block breadcrumb %}Гіпотезна лабораторія{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Гіпотезна лабораторія</h1>
+        <p>Формулювання та перевірка гіпотез із використанням верифікованих даних і явних обмежень.</p>
+    </div>
+</div>
+
+<form method="post" class="card panel form-grid">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    {% for field in form %}
+        <div class="field-row">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<div class="error-message">{{ error }}</div>{% endfor %}
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Провести аналіз</button>
+</form>
+
+{% if result %}
+<div class="card panel">
+    <h2>Результат оцінки гіпотези</h2>
+    <div class="stats-grid">
+        <div><strong>{{ result.sample_size }}</strong><span>обсяг вибірки</span></div>
+        <div><strong>{{ result.status }}</strong><span>статус</span></div>
+        <div><strong>{{ result.minimum_sample_size }}</strong><span>мінімум</span></div>
+    </div>
+
+    <h3>Гіпотези</h3>
+    <p><strong>Нульова:</strong> {{ result.null_hypothesis }}</p>
+    <p><strong>Альтернативна:</strong> {{ result.alternative_hypothesis }}</p>
+
+    {% if result.outcome_distribution %}
+    <h3>Розподіл результатів</h3>
+    <ul>
+        {% for key, value in result.outcome_distribution.items %}
+            <li>{{ key }}: {{ value }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if result.missing %}
+    <h3>Відсутні або слабкі елементи</h3>
+    <ul>
+        {% for item in result.missing %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if result.limitations %}
+    <h3>Обмеження</h3>
+    <ul>
+        {% for item in result.limitations %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

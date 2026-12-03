@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="JuriMetrics — відтворювана судова аналітика, дослідження і перевірка джерел">
+  <title>{% block title %}JuriMetrics — дослідницька платформа{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atlas_v4.css' %}">
+  <link rel="stylesheet" href="{% static 'css/atlas_v5.css' %}">
+  <link rel="stylesheet" href="{% static 'css/science_v6.css' %}">
+  <link rel="stylesheet" href="{% static 'css/research_v7.css' %}">
+  <link rel="stylesheet" href="{% static 'css/search_v8.css' %}">
+  <link rel="stylesheet" href="{% static 'css/narrative_v81.css' %}">
+  <link rel="stylesheet" href="{% static 'css/discovery_v9.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ai_v10.css' %}">
+  <link rel="stylesheet" href="{% static 'css/integration_v11.css' %}">
+  <link rel="stylesheet" href="{% static 'css/research_v12.css' %}">
+  <link rel="stylesheet" href="{% static 'css/workspace_v13.css' %}">
+  <link rel="stylesheet" href="{% static 'css/desktop_v15.css' %}">
+  <link rel="stylesheet" href="{% static 'css/desktop_v16.css' %}">
+  <link rel="stylesheet" href="{% static 'css/quick_v17.css' %}">
+  <script src="{% static 'js/atlas_v4.js' %}" defer></script>
+  <script src="{% static 'js/workspace_v13.js' %}" defer></script>
+  <script src="{% static 'js/desktop_v16.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'css/editorial.css' %}">
+  <script src="{% static 'js/editorial.js' %}" defer></script>
+  {% block extrahead %}{% endblock %}
+</head>
+<body class="jm-page {% block page_class %}{% endblock %}">
+  <a class="skip-link" href="#main-content">Перейти до змісту</a>
+  <header class="jm-header">
+    <div class="jm-header-inner">
+      <a class="jm-wordmark" href="{% url 'dashboard' %}" aria-label="JuriMetrics — головна">
+        <span class="jm-logo" aria-hidden="true">⚖</span>
+        <span>Juri<span>Metrics</span></span>
+      </a>
+      <nav class="jm-nav" aria-label="Основна навігація">
+        {% include "editorial_navigation.html" %}
+      </nav>
+      <div class="jm-account">
+        <button type="button" id="theme-toggle" class="jm-theme" title="Змінити колірну тему" aria-label="Змінити колірну тему"><span aria-hidden="true">◐</span></button>
+        {% if request.user.is_authenticated %}
+          <details class="jm-menu jm-account-menu">
+            <summary><span class="jm-account-mark" aria-hidden="true">{{ request.user.get_username|slice:':1'|upper }}</span><span class="jm-account-name">Кабінет</span></summary>
+            <div class="jm-menu-panel">
+              <a href="{% url 'workspace:home' %}">Мій кабінет</a>
+              <a href="{% url 'workspace:history' %}">Моя історія</a>
+              <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit">Вийти</button></form>
+            </div>
+          </details>
+        {% else %}
+          <a class="jm-login" href="{% url 'workspace:login' %}?next={{ request.path|urlencode }}">Увійти</a>
+        {% endif %}
+        <details class="jm-menu jm-mobile-menu">
+          <summary aria-label="Меню"><span aria-hidden="true"></span></summary>
+          <nav class="jm-menu-panel" aria-label="Навігація на мобільному">
+            {% include "editorial_navigation.html" %}
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+  <div class="jm-layout">
+    <main id="main-content" class="jm-content">
+      {% if request.resolver_match.url_name != "dashboard" %}<div class="jm-breadcrumb">{% block breadcrumb %}{% endblock %}</div>{% endif %}
+      {% if messages %}
+        <div class="messages" role="status" aria-live="polite">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="jm-footer">
+      <span>JuriMetrics <span class="jm-footer-divider" aria-hidden="true">/</span> Дослідження судової практики</span>
+      <nav aria-label="Інформація про проєкт">
+        <a href="{% url 'data-sources' %}">Джерела даних</a>
+        <a href="{% url 'methodology' %}">Методологія</a>
+        <a href="{% url 'about' %}">Про проєкт</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>

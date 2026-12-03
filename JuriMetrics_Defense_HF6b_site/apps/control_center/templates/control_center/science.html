@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Наукова валідація · JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Наукова валідація{% endblock %}
+{% block content %}
+<section class="page-heading science-hero">
+  <div><p class="eyebrow">SCIENCE / EXPERIMENTAL VALIDATION</p><h1>Наукова валідація<span class="headline-dot">.</span></h1>
+  <p class="muted">Відтворюваний експеримент, порівняння з базовими алгоритмами та межі достовірності.</p></div>
+  <div class="heading-actions"><a class="secondary-button" href="{% url 'legal_ai:training' %}">Перевірка даних ↗</a>
+  {% if report %}<a class="primary-button" href="{% url 'control_center:science_download' %}">Завантажити звіт ↓</a>{% endif %}</div>
+</section>
+<section class="science-banner" role="note"><span class="science-banner-icon">⚗</span><div><strong>Наукове питання</strong><p>{{ hypothesis }}</p>
+  <small>Порівняння має проводитися на незалежних перевірених рішеннях. Навіть позитивний результат не доводить корупцію чи неправосудність окремого рішення.</small></div></section>
+<section class="metrics science-metrics">
+  <article class="metric-card"><span class="metric-label">Картки в AI-корпусі</span><strong class="metric-value">{{ stats.cases }}</strong><span class="metric-note">Не всі підтверджені</span></article>
+  <article class="metric-card"><span class="metric-label">Придатні рішення</span><strong class="metric-value">{{ stats.training_ready_cases }}</strong><span class="metric-note">Повний текст і перевірені факти</span></article>
+  <article class="metric-card"><span class="metric-label">Придатні пари</span><strong class="metric-value">{{ stats.training_ready_pairs }}</strong><span class="metric-note">Актуальні експертні оцінки</span></article>
+  <article class="metric-card"><span class="metric-label">Стан експерименту</span><strong class="metric-value science-state">{% if report %}Є звіт{% else %}Не проведено{% endif %}</strong><span class="metric-note">Лише після розмітки й незалежного тесту</span></article>
+</section>
+{% if report %}
+<section class="panel science-results">
+  <div class="section-heading"><div><p class="eyebrow">TEST / HELD-OUT ONLY</p><h2>Порівняння методів</h2><p class="muted">{{ report.test_pairs }} тестових пар ({{ report.metrics.model.positives }} зіставних / {{ report.metrics.model.negatives }} незіставних); {{ report.independent_test_components }} компонентів незалежності. Пороги базових моделей вибрано без тестових міток.</p></div></div>
+  {% if report.provenance == 'synthetic_demo' %}<p class="science-caution">ЦЕ СИНТЕТИЧНА ДЕМОНСТРАЦІЯ, НЕ ЕКСПЕРИМЕНТ НА РЕАЛЬНИХ РІШЕННЯХ.</p>{% endif %}
+  <div class="table-scroll"><table><thead><tr><th>Метод</th><th>Точність</th><th>Precision</th><th>Recall</th><th>F1</th><th>95% кластерний інтервал для F1</th></tr></thead><tbody>
+  {% for name,m in report.metrics.items %}<tr><td><strong>{{ name }}</strong></td><td>{{ m.accuracy|floatformat:3 }}</td><td>{{ m.precision|floatformat:3 }}</td><td>{{ m.recall|floatformat:3 }}</td><td><strong>{{ m.f1|floatformat:3 }}</strong></td><td>{% if m.f1_interval_95_percent %}{{ m.f1_interval_95_percent.0|floatformat:3 }} – {{ m.f1_interval_95_percent.1|floatformat:3 }}{% else %}Недостатньо незалежних груп{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="science-grid">
+  <article class="panel"><h2>Помилки класифікації</h2><p class="muted">{{ report.total_errors }} помилок на відкладених даних. Наведені лише ідентифікатори, без персональних текстів.</p>
+    <div class="table-scroll"><table><thead><tr><th>Пара</th><th>Тип</th><th>Бал</th></tr></thead><tbody>
+      {% for row in report.error_examples|slice:':12' %}<tr><td>{{ row.left }} / {{ row.right }}</td><td>{{ row.error }}</td><td>{{ row.score|floatformat:3 }}</td></tr>
+      {% empty %}<tr><td colspan="3">Помилок у цьому тесті не зафіксовано.</td></tr>{% endfor %}</tbody></table></div>
+  </article>
+  <article class="panel"><h2>Обмеження висновків</h2><ul class="science-warnings">{% for warning in report.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></article>
+</section>
+<section class="panel science-proof"><h2>Відтворюваність</h2><div class="science-proof-grid"><span>Протокол</span><code>{{ report.protocol }}</code><span>SHA-256 тестового набору</span><code>{{ report.dataset_sha256 }}</code><span>Seed</span><code>{{ report.seed }}</code><span>Bootstrap ітерації</span><code>{{ report.bootstrap_iterations }}</code></div></section>
+{% else %}
+<section class="science-empty panel"><span class="science-icon" aria-hidden="true">◇</span><h2>Поки немає верифікованого наукового експерименту</h2>
+  <p>Це нормальний стан для початкового корпусу. Демонстраційна модель на штучних даних не є доказом якості юридичного аналізу.</p>
+  <div class="science-timeline"><div><b>01</b><strong>Перевірити джерела</strong><small>Повні тексти, редакції законів, реквізити</small></div><div><b>02</b><strong>Розмітити пари</strong><small>Незалежні експертні рішення 0 і 1</small></div><div><b>03</b><strong>Виконати експеримент</strong><small>Фіксований поділ, baselines, F1 та інтервали</small></div></div>
+  <a href="{% url 'control_center:records' %}" class="primary-button">Перейти до перевірки джерел →</a>
+</section>
+{% endif %}
+<section class="panel science-protocol"><div class="section-heading"><div><p class="eyebrow">RESEARCH PROTOCOL</p><h2>Що потрібно для захисту МАН</h2></div></div>
+  <div class="science-checks"><div><strong>Гіпотеза і змінні</strong><p>Заздалегідь визначені критерії зіставності та структура ознак.</p></div><div><strong>Незалежна розмітка</strong><p>Два рецензенти принаймні для контрольної підвибірки; оцінка узгодженості.</p></div><div><strong>Статистична перевірка</strong><p>Baseline, інтервали та аналіз причин помилок без підгонки за тестом.</p></div><div><strong>Обмеження та етика</strong><p>Жодного автоматичного звинувачення суддів; обережність щодо персональних даних.</p></div></div>
+</section>
+{% endblock %}

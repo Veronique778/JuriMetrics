@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Незалежна експертна розмітка · JuriMetrics{% endblock %}
+{% block breadcrumb %}Адміністрування / Експертна узгодженість{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">JURIMETRICS V7 / ANNOTATION GOVERNANCE</p><h1>Незалежна розмітка<span class="headline-dot">.</span></h1>
+<p class="muted">Два рецензенти оцінюють обставини без чужих відповідей і підказок моделі. Спірні пари вирішує незалежний адміністратор.</p></div><div class="heading-actions"><a class="primary-button" href="{% url 'legal_ai:index' %}">Перейти до оцінювання →</a></div></section>
+<section class="v7-stat-grid" aria-label="Стан незалежної розмітки">
+ <article class="v7-stat"><span>Пар у черзі</span><strong>{{ pair_total }}</strong><small>Реальні дані з бази</small></article>
+ <article class="v7-stat"><span>Згода двох рецензентів</span><strong>{{ stages.agreed|default:0 }}</strong><small>Без арбітрування</small></article>
+ <article class="v7-stat"><span>Розбіжності</span><strong>{{ stages.disputed|default:0 }}</strong><small>Потрібен незалежний арбітр</small></article>
+ <article class="v7-stat"><span>Розглянуті спори</span><strong>{{ stages.adjudicated|default:0 }}</strong><small>З окремим записом в аудиті</small></article>
+</section>
+<section class="v7-twocol">
+ <article class="panel v7-panel"><p class="eyebrow">INTER-RATER RELIABILITY</p><h2>Узгодженість оцінок</h2>
+  {% if agreement.agreement != None %}<div class="v7-big-number">{{ agreement.agreement|floatformat:3 }}</div>{% else %}<div class="v7-big-number">—</div>{% endif %}
+  <p>Узгодженість найбільшої групи пар, оцінених тими самими двома рецензентами. Не об’єднуємо різні пари рецензентів у некоректну κ.</p>
+  <dl class="v7-details"><div><dt>Проаналізованих пар</dt><dd>{{ agreement.pairs }}</dd></div><div><dt>Cohen's κ</dt><dd>{% if agreement.kappa != None %}{{ agreement.kappa|floatformat:3 }}{% else %}Не визначено{% endif %}</dd></div></dl>
+  <p class="muted">{{ agreement.caution }}</p>
+ </article>
+ <article class="panel v7-panel"><p class="eyebrow">QUALITY RULES</p><h2>Три запобіжники</h2>
+  <div class="v7-step"><b>01</b><span>Оцінка без чужих міток, модельних прогнозів та підказок.</span></div>
+  <div class="v7-step"><b>02</b><span>Згода двох різних рецензентів або незалежне арбітрування.</span></div>
+  <div class="v7-step"><b>03</b><span>Обидва рішення верифіковані, оцінки прив’язані до контрольних сум.</span></div>
+  <p class="muted">Навіть дві однакові оцінки не доводять достовірності самих джерел.</p>
+ </article>
+</section>
+{% if request.user.is_superuser %}
+<section class="panel v7-panel"><div class="section-heading"><div><p class="eyebrow">INDEPENDENT ADJUDICATION</p><h2>Пари з незгодою</h2></div></div>
+ <div class="table-scroll"><table><thead><tr><th>Пара</th><th>Стан</th><th>Дія</th></tr></thead><tbody>
+ {% for pair in disputed %}<tr><td>{{ pair.left_id }} / {{ pair.right_id }}</td><td>Розбіжність незалежних оцінок</td><td><a href="{% url 'legal_ai:pair' pair.pk %}">Розглянути →</a></td></tr>
+ {% empty %}<tr><td colspan="3">Немає нерозглянутих суперечливих оцінок.</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+{% else %}<p class="muted">Список спірних пар доступний суперкористувачу. Це захищає незалежність першої оцінки.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{
+ "at": "2026-11-28T10:29:09",
+ "A_code": {
+  "external_ai_or_weights": [],
+  "synthetic_generators": [],
+  "ai_api_hosts_in_strings": [],
+  "capability_checks_only": [
+   "jurimetrics_ai/legal22/modes.py:51: 'active': (_has('sentence_transformers') or _has('onnxruntime')) and bool(local_models),",
+   "scripts/ai_doctor_v10_4.py:46: installed={name:bool(find_spec(name)) for name in ('django','numpy','sklearn','torch','sentence_transformers')}"
+  ],
+  "ok": true
+ },
+ "B_packages": {
+  "forbidden_packages_importable": [],
+  "ok": true
+ },
+ "summary": {
+  "checks": 2,
+  "passed": 2,
+  "failed": 0,
+  "not_run": 0
+ }
+}

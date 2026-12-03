@@ -1,0 +1,26 @@
+2026-10-28 15:25:19,829 INFO jurimetrics.desktop: JuriMetrics desktop profile initialized.
+2026-10-28 15:25:22,387 INFO jurimetrics.desktop: Java analytics ready on owned local port 32805, PID 6191
+2026-10-28 17:25:23,668 INFO jurimetrics.desktop: Desktop HTTP routes verified: /,/account/login/,/account/register/,/static/css/desktop_v15.css,/static/css/desktop_v16.css,/search/,/research/quick/,/static/css/quick_v17.css
+2026-10-28 17:25:23,668 INFO jurimetrics.desktop: Local Django is ready on loopback port 47211
+2026-10-28 17:25:23,734 INFO jurimetrics.desktop: Desktop runtime stopped.
+System check identified no issues (0 silenced).
+{
+  "status": "passed",
+  "routes": {
+    "/": 200,
+    "/account/login/": 200,
+    "/account/register/": 200,
+    "/static/css/desktop_v15.css": 200,
+    "/static/css/desktop_v16.css": 200,
+    "/search/": 200,
+    "/research/quick/": 200,
+    "/static/css/quick_v17.css": 200
+  },
+  "java_ready": true,
+  "data": {
+    "database_exists": true,
+    "database_integrity": "ok",
+    "auth_tables": true,
+    "history_table": true
+  }
+}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load analysis_tags %}
+{% block title %}Юриметричний аналіз — JuriMetrics{% endblock %}
+{% block breadcrumb %}Юриметричний аналіз{% endblock %}
+{% block content %}
+<section class="v81-intro" aria-label="Пошук за людським описом">
+  <div>
+    <p class="eyebrow">LEGAL DISCOVERY · V10.3</p>
+    <h2>Знайди рішення за суттю події, а не лише за статтею</h2>
+    <p>Пиши природною українською чи російською — система шукає подію, її обставини й можливий результат окремо. Можна почати зі сленгового опису або юридичних термінів. Дані відбираються з локальних корпусів, без зовнішнього ШІ API.</p>
+  </div>
+  <div class="v10-head-actions"><a class="secondary-button" href="{% url 'analysis' %}?example=collision">Спробувати приклад про ДТП</a>{% if request.user.is_staff %}<a class="secondary-button" href="{% url 'legal_ai:semantic' %}">AI пошук за змістом v10</a>{% endif %}</div>
+</section>
+<section class="page-heading"><div><p class="eyebrow">ВЕРСІЯ МЕТОДИКИ 1.0.0</p><h1>Порівняння результатів</h1><p class="muted">Пошук кандидатів працює локально. Після вибору щонайменше двох рішень статистику обчислює незалежний Java-сервіс; невідомі ознаки не зараховуються як збіг.</p></div></section>
+{% if error_message %}<div class="notice error" role="alert">{{ error_message }}</div>{% endif %}
+<section class="panel search-panel">
+    <form method="post" class="form-grid">{% csrf_token %}
+        {% if return_url %}<input type="hidden" name="return_to" value="{{ return_url }}">{% endif %}
+        {% if project %}<input type="hidden" name="project_id" value="{{ project.pk }}"><p class="notice">Налаштування збереженого дослідження «{{ project.title }}» застосовані як початкові значення. Перевірте та уточніть їх перед запуском.</p>{% endif %}
+        <div class="v81-wide ux-search-input" data-suggest-root data-endpoint="{% url 'workspace:suggestions' %}">
+          {{ form.narrative.label_tag }}
+          {{ form.narrative }}
+          {{ form.narrative.errors }}
+          <div class="ux-suggestion-list" role="listbox" aria-label="Можливі теми справ" data-suggest-list hidden></div>
+          <p class="muted">Наприклад: «чувіха сбила чувіху і їй дали 3 роки». Система спробує знайти згадку про наїзд на людину й покарання, але НЕ вгадає статтю замість тебе.</p>
+        </div>
+        <div class="ux-key-controls">{% for field in form %}{% if field.name == 'result_hint' or field.name == 'article' or field.name == 'article_part' %}<div class="ux-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+        <details class="ux-advanced"><summary>Налаштування аналізу <span>дати, джерела, ранжування й Java-поріг</span></summary><div class="ux-filter-grid">{% for field in form %}{% if field.name != 'narrative' and field.name != 'result_hint' and field.name != 'article' and field.name != 'article_part' %}<div class="ux-field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<span class="ux-help">{{ field.help_text }}</span>{% endif %}{{ field.errors }}</div>{% endif %}{% endfor %}</div></details>
+        {% if form.non_field_errors %}<div class="v81-wide">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="v9-presets" aria-label="Демонстраційні запити">
+          <span>Спробувати запит:</span>
+          <a href="{% url 'analysis' %}?example=collision">Наїзд на людину</a>
+          <a href="{% url 'analysis' %}?example=refusal">Відмова від огляду</a>
+          <a href="{% url 'analysis' %}?example=theft">Крадіжка телефона</a>
+          <a href="{% url 'analysis' %}?example=fraud">Шахрайство з коштами</a>
+        </div>
+        <p class="form-help">Кнопка «Знайти кандидатів» не викликає Java й не робить правової оцінки. Після перевірки схожих за фактами рішень можна вибрати щонайменше два записи основного корпусу для незалежного статистичного порівняння. Стаття, частина й дати — лише явні фільтри.</p>
+        <div class="form-actions"><button class="primary-button" type="submit" name="analysis_action" value="discover">Знайти кандидатів за описом</button><button class="secondary-button" type="submit" name="analysis_action" value="analyze">Аналіз за статтею (Java)</button></div>
+    </form>
+</section>
+{% if discovery_active %}
+{% if primary_corpus_count == 0 and preliminary_corpus_count == 0 %}
+<section class="panel" role="status" aria-label="Порожній корпус">
+  <h2>Пошук не має даних для порівняння</h2>
+  <p>У двох локальних корпусах зараз по 0 записів. Це не помилка введеного тексту і не доказ того, що подібних рішень не існує. Моделі просто нема серед чого шукати.</p>
+  {% if request.user.is_staff %}
+  <div class="form-actions">
+    <form method="post" action="{% url 'analysis-seed-demo' %}">{% csrf_token %}
+      <button type="submit" class="primary-button">Додати 3 ВИГАДАНІ справи для тесту</button>
+    </form>
+    <form method="post" action="{% url 'load-preliminary-corpus' %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'analysis' %}?example=collision">
+      <button type="submit" class="secondary-button">Завантажити 100 неперевірених карток</button>
+    </form>
+  </div>
+  {% endif %}
+  <p class="muted">Альтернатива у PowerShell після встановлення Django: <code>python manage.py seed_narrative_demo</code> та <code>python manage.py seed_legal_ai</code>. Жоден варіант не підтверджує автентичності рішень.</p>
+</section>
+{% elif primary_corpus_count == 0 %}
+<section class="panel" role="status"><h2>Основний корпус порожній</h2>
+  <p>Попередні картки не є перевіреними рішеннями та не підміняють основну базу. Для перевірки інтерфейсу можна додати окремі вигадані справи.</p>
+  {% if request.user.is_staff %}<form method="post" action="{% url 'analysis-seed-demo' %}">{% csrf_token %}<button type="submit" class="secondary-button">Додати 3 ВИГАДАНІ справи</button></form>{% endif %}
+</section>
+{% endif %}
+<section class="v9-summary" aria-label="Зведення пошуку">
+  <div><small>Основний корпус</small><strong>{{ primary_corpus_count }}</strong><span>записів у базі</span></div>
+  <div><small>Знайдені кандидати</small><strong>{{ discovery_primary_meta.matches|default:0 }}</strong><span>в межах сканування</span></div>
+  <div><small>Попередні картки</small><strong>{{ discovery_preliminary_meta.matches|default:0 }}</strong><span>окремо від основної бази</span></div>
+  <div><small>Перевірка</small><strong>{% if verification_filter == 'verified' %}Лише джерела{% else %}Потрібна{% endif %}</strong><span>перед науковими висновками</span></div>
+</section>
+<section class="panel v81-interpretation" aria-label="Розпізнані ознаки запиту">
+  <div class="section-heading"><div><p class="eyebrow">РОЗПІЗНАННЯ · ДОСЛІДНИЦЬКИЙ РЕЖИМ</p><h2>Що система зрозуміла з тексту</h2></div><span class="badge">Без зовнішнього AI API</span></div>
+  <div class="v81-signals">
+    <div><small>Опис події</small><strong>{% if discovery_profile.event_labels %}{{ discovery_profile.event_labels|join:", " }}{% else %}Не розпізнано{% endif %}</strong></div>
+    <div><small>Покарання</small><strong>{% if discovery_profile.years %}{{ discovery_profile.years }} роки — пошуковий орієнтир{% else %}Не визначено{% endif %}</strong></div>
+    <div><small>Стаття</small><strong>{% if discovery_profile.article %}{{ discovery_profile.article }} (явно зазначена){% else %}Не припускаємо автоматично{% endif %}</strong></div>
+  </div>
+  <div class="v9-meta-badges">
+    {% if discovery_profile.factual_states %}
+    <span>Виділені факти (гіпотези): {% for name, value in discovery_profile.factual_states %}{{ name }} = {{ value }}{% if not forloop.last %}; {% endif %}{% endfor %}</span>
+    {% endif %}
+    <span>Ключових слів: {{ discovery_profile.keywords|length }}</span>
+    <span>Тематичних ознак: {{ discovery_profile.concepts|length }}</span>
+    <span>Режим: {% if ranking_mode == 'facts_outcome' %}обставини та результат{% else %}обставини{% endif %}</span>
+    <span>Джерела: {% if verification_filter == 'verified' %}тільки підтверджені{% else %}усі з маркуванням{% endif %}</span>
+  </div>
+  {% for warning in discovery_profile.cautions %}<p class="muted v81-note">{{ warning }}</p>{% endfor %}
+</section>
+<section class="panel" id="discovery-results">
+  <div class="section-heading"><div><p class="eyebrow">ОСНОВНИЙ КОРПУС</p><h2>Рішення-кандидати: {{ discovery_primary_meta.matches|default:0 }}</h2><p class="muted">Список обмежений налаштованою кількістю результатів. Два незалежні складники: відповідність фактам і збіг результату. Це не ймовірність юридичної зіставності.</p></div></div>
+  {% if not discovery_primary and primary_corpus_count %}{% if form.date_from.value or form.date_to.value %}
+  <p class="notice">За вибраними датами кандидатів не знайдено. Перевірте «Дата рішення від/до» або очистьте часовий фільтр. Це НЕ доводить відсутності схожих рішень в ЄДРСР.</p>
+  {% endif %}{% endif %}
+  {% if discovery_primary %}
+  <form method="post" class="v81-compare-form">{% csrf_token %}
+    <input type="hidden" name="article" value="Вибрані рішення">
+    <input type="hidden" name="discovery_selection" value="1">
+    <input type="hidden" name="similarity_threshold" value="{{ form.similarity_threshold.value|default:'0.80' }}">
+    <input type="hidden" name="return_to" value="{% url 'analysis' %}">
+    {% if project %}<input type="hidden" name="project_id" value="{{ project.pk }}">{% endif %}
+    <div class="v81-result-grid">
+    {% for hit in discovery_primary %}
+      <article class="v81-result-card">
+        <div class="v81-result-top"><label><input type="checkbox" name="case_ids" value="{{ hit.record.pk }}" {% if hit.source_status != 'verified' and hit.source_status != 'synthetic' %}disabled title="Перед порівнянням підтвердьте джерело"{% endif %}> <strong>{{ hit.record.case_number|default:'Рішення без номера' }}</strong></label>
+          <span class="v81-tag">{% if hit.record.source.is_synthetic %}Синтетичне{% elif hit.record.verification_status == 'verified' %}Перевірено{% else %}Не підтверджено{% endif %}</span></div>
+        <p class="v81-meta">Ст. {{ hit.record.article|default:'—' }}{% if hit.record.article_part %}, ч. {{ hit.record.article_part }}{% endif %} · {{ hit.record.decision_date|date:'d.m.Y'|default:'дата невідома' }} · {{ hit.record.court_name|default:'суд не вказано' }}</p>
+        <p>{{ hit.excerpt|default:'Текст обставин відсутній' }}</p>
+        {% if hit.event_labels %}<p class="v81-match"><strong>Тема:</strong> {{ hit.event_labels|join:", " }}</p>{% endif %}
+        <p class="v81-match"><strong>Результат:</strong> {{ hit.result_excerpt|default:'Невідомий' }}{% if discovery_profile.years %} · {% if hit.outcome_matches %}указаний строк знайдено{% else %}збіг строку не підтверджено{% endif %}{% endif %}</p>
+        <div class="v9-scores" aria-label="Складники ранжування">
+          <div><span>Обставини</span><strong>{{ hit.facts_score }} / 100</strong><progress class="v9-progress" value="{{ hit.facts_score }}" max="100">{{ hit.facts_score }} із 100</progress></div>
+          <div><span>Результат (підказка)</span><strong>+{{ hit.result_score }}</strong><progress class="v9-progress v9-progress-alt" value="{{ hit.result_score }}" max="10">{{ hit.result_score }} із 10</progress></div>
+        </div>
+        {% if hit.matched_words %}<p class="v81-match"><strong>Збіги в тексті:</strong> {{ hit.matched_words|join:', ' }}</p>{% endif %}
+        {% if hit.matched_concepts %}<p class="v81-match"><strong>Збіги ознак:</strong> {{ hit.matched_concepts|join:', ' }}</p>{% endif %}
+        {% if hit.mismatch_explanations %}{% for mismatch in hit.mismatch_explanations %}<p class="v9-warning">{{ mismatch }}</p>{% endfor %}{% endif %}
+        {% if hit.possible_shared_proceeding %}<p class="v9-warning">Можливий зв’язок з іншим рішенням цього провадження; не рахувати незалежною справою без перевірки.</p>{% endif %}
+        <p class="v81-meta">{{ hit.score }} балів евристичного ранжування · <a href="{% url 'decision-detail' hit.record.pk %}">Переглянути рішення</a></p>
+      </article>
+    {% endfor %}
+    </div>
+    <div class="v81-compare-actions"><button type="submit" class="primary-button">Порівняти підтверджені рішення</button><span class="muted">Обери мінімум два підтверджені рішення. Для синтетичної демонстрації дозволено дві позначені вигадані справи. Неперевірені записи не передаються в Java через цей режим.</span></div>
+  </form>
+  {% else %}<div class="empty-state"><h3>В основному корпусі кандидатів немає</h3><p>Можливо, відповідні рішення ще не імпортовані. Це не означає, що подібних рішень немає в ЄДРСР. Подивися окремі картки нижче.</p></div>{% endif %}
+</section>
+<section class="panel" aria-label="Попередні картки з лабораторії ШІ">
+  <div class="section-heading"><div><p class="eyebrow">ПОПЕРЕДНІ ДАНІ — НЕ ПІДТВЕРДЖЕНІ СУДОМ</p><h2>Картки для перевірки: {{ discovery_preliminary_meta.matches|default:0 }}</h2><p class="muted">У лабораторії ШІ {{ preliminary_corpus_count }} карток. Вони НЕ потрапляють автоматично до Java-аналізу або навчальної вибірки.</p></div></div>
+  {% if discovery_preliminary %}<div class="v81-result-grid">
+  {% for hit in discovery_preliminary %}<article class="v81-result-card">
+     <div class="v81-result-top"><strong>{{ hit.record.case_id }}</strong><span class="v81-tag">{% if hit.record.is_synthetic %}Синтетична · Не підтверджена{% else %}Не підтверджена{% endif %}</span></div>
+     <p class="v81-meta">Ст. {{ hit.record.article|default:'—' }}{% if hit.record.part %}, ч. {{ hit.record.part }}{% endif %} · {{ hit.record.court|default:'суд невідомий' }}</p><p class="v81-meta">Статус доказів: {{ hit.source_status }}</p>
+     <p>{{ hit.excerpt|default:'Опис відсутній' }}</p>
+     {% if hit.event_labels %}<p class="v81-match">Тема: {{ hit.event_labels|join:', ' }}</p>{% endif %}
+     <div class="v9-scores"><div><span>Відповідність обставинам</span><strong>{{ hit.facts_score }} / 100</strong><progress class="v9-progress" value="{{ hit.facts_score }}" max="100">{{ hit.facts_score }} із 100</progress></div></div>
+     <p class="v81-match">Заявлений результат: {{ hit.result_excerpt|default:'Немає' }}{% if hit.outcome_matches %} · збіг строку{% endif %}</p>
+     {% if hit.mismatch_explanations %}{% for mismatch in hit.mismatch_explanations %}<p class="v9-warning">{{ mismatch }}</p>{% endfor %}{% endif %}
+     {% if request.user.is_staff %}<a href="{% url 'legal_ai:record' hit.record.case_id %}">Відкрити для експертної перевірки</a>{% endif %}
+   </article>{% endfor %}
+  </div>{% else %}<div class="empty-state"><h3>Серед попередніх карток немає відповідних описів</h3><p>Зокрема, корпус зі ст. 130 КУпАП не зобов’язаний містити рішення про наїзд на людину. Завантажуй лише дозволені перевірені джерела; не вигадуй результати.</p></div>{% endif %}
+  {% if verification_filter == 'verified' %}<p class="v9-warning">Попередні картки приховано фільтром перевірених джерел. Підтвердження посилання саме по собі не є юридичною експертизою.</p>{% endif %}
+  {% if discovery_primary_meta.truncated_scan or discovery_preliminary_meta.truncated_scan %}<p class="muted">Сканування обмежено першими 5000 записами кожного корпусу; результат НЕ є повним пошуком ЄДРСР.</p>{% endif %}
+</section>
+{% endif %}
+{% if run and run.status == "failed" %}<section class="panel"><h2>Запуск не завершено</h2><p>Спроба збережена з кодом помилки <code>{{ run.result.error }}</code>; результат не підмінено локальним розрахунком.</p></section>{% endif %}
+{% if result %}
+{% if run.criteria.contains_synthetic %}<div class="notice" role="note">У цій вибірці є синтетичні демонстраційні записи. Показники не описують реальні судові рішення.</div>{% endif %}
+<section class="panel">
+    <div class="section-heading"><div><h2>Результат аналізу</h2><p class="muted">Запуск №{{ run.pk }} · методика {{ result.methodologyVersion }} · сервіс {{ result.serviceVersion }}</p></div><span class="badge">Дослідницький індикатор</span></div>
+    <div class="metrics compact-metrics">
+        <article class="metric-card"><span class="metric-label">Кандидатів</span><strong class="metric-value">{{ result.sampleSize }}</strong></article>
+        <article class="metric-card"><span class="metric-label">Порівнюваних</span><strong class="metric-value">{{ result.eligibleSampleSize }}</strong></article>
+        <article class="metric-card"><span class="metric-label">Нормована ентропія</span><strong class="metric-value">{% if result.metrics.normalizedEntropy == None %}—{% else %}{{ result.metrics.normalizedEntropy|floatformat:3 }}{% endif %}</strong><span class="metric-note">Різноманітність спостережуваних результатів, не правова визначеність</span></article>
+        <article class="metric-card"><span class="metric-label">Відмінні від моди</span><strong class="metric-value">{% if result.metrics.modalDisagreement == None %}—{% else %}{{ result.metrics.modalDisagreement|floatformat:3 }}{% endif %}</strong><span class="metric-note">Частка не-модальних результатів серед порівнюваних</span></article>
+        <article class="metric-card"><span class="metric-label">Парна розбіжність</span><strong class="metric-value">{% if result.metrics.pairwiseDisagreement == None %}—{% else %}{{ result.metrics.pairwiseDisagreement|floatformat:3 }}{% endif %}</strong><span class="metric-note">Частка пар із різними результатами серед безпосередньо порівнюваних</span></article>
+    </div>
+    <h3>Розподіл результатів</h3>
+    {% if result.metrics.outcomeCounts %}
+    <div class="table-scroll"><table><thead><tr><th>Початкова категорія</th><th>Кількість</th><th>Частка</th></tr></thead><tbody>
+    {% for outcome, count in result.metrics.outcomeCounts.items %}<tr><td>{{ outcome }}</td><td>{{ count }}</td><td>{{ result.metrics.relativeFrequencies|get_item:outcome|floatformat:3 }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="empty-inline">Немає порівнюваних записів з відомим результатом.</p>{% endif %}
+</section>
+<section class="panel">
+    <h2>Потенційні розбіжності</h2>
+    <p class="muted">Кандидати для ручної правової перевірки; не встановлюють суперечність, помилку чи неправомірну поведінку.</p>
+    {% if result.candidateDiscrepancies %}
+        {% for pair in result.candidateDiscrepancies %}
+        <article class="discrepancy">
+            <h3>Рішення {{ pair.caseAId }} та {{ pair.caseBId }} · подібність {{ pair.similarity|floatformat:3 }}</h3>
+            <p><strong>Результати:</strong> {{ pair.outcomeA }} / {{ pair.outcomeB }}</p>
+            <p><strong>Спільні структуровані ознаки:</strong> {{ pair.sharedFeatures|join:", "|default:"Не встановлено" }}</p>
+            <p><strong>Різні ознаки:</strong> {{ pair.differingFeatures|join:", "|default:"Не встановлено" }}</p>
+            <p><strong>Невідомі ознаки:</strong> {{ pair.unknownFeatures|join:", "|default:"Немає" }}</p>
+            <div class="source-links">
+                <a href="{% url 'decision-detail' pair.caseAId %}{% if return_url %}?next={{ return_url|urlencode }}{% endif %}">Переглянути рішення {{ pair.caseAId }}</a>
+                <a href="{% url 'decision-detail' pair.caseBId %}{% if return_url %}?next={{ return_url|urlencode }}{% endif %}">Переглянути рішення {{ pair.caseBId }}</a>
+                {% if pair.sourceUrlA %}<a href="{{ pair.sourceUrlA }}" target="_blank" rel="noopener noreferrer">Джерело рішення {{ pair.caseAId }}</a>{% endif %}
+                {% if pair.sourceUrlB %}<a href="{{ pair.sourceUrlB }}" target="_blank" rel="noopener noreferrer">Джерело рішення {{ pair.caseBId }}</a>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}<p class="empty-inline">У цій вибірці не виявлено пар із різними результатами вище заданого порогу подібності. Це не є доказом загальної послідовності практики.</p>{% endif %}
+</section>
+<section class="panel"><h2>Виключення та застереження</h2>
+    {% if result.exclusions %}<ul>{% for reason, count in result.exclusions.items %}<li>{{ reason }}: {{ count }}</li>{% endfor %}</ul>{% else %}<p>Виключень немає.</p>{% endif %}
+    {% if result.warnings %}<ul class="warnings">{% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>{% endif %}
+    <p class="muted">Знімок входу, критерії, ідентифікатори записів, версії та відповідь збережені для відтворення. SHA-256 входу: <code>{{ run.data_digest }}</code>. Висновки потребують перевірки джерел і юридично значущих відмінностей.</p>
+</section>
+{% endif %}
+{% endblock %}
