@@ -48,6 +48,10 @@
   <section class="qm-results" aria-label="Результати пошуку">
     <div class="qm-section-title"><div><span class="qm-kicker">ОСНОВНА БАЗА</span><h2>{% if has_filters %}Результати пошуку{% else %}Останні доступні рішення{% endif %}</h2></div><a href="{% url 'data-sources' %}">Джерела даних ↗</a></div>
     {% if hits %}
+      {% if q %}<form method="post" action="{% url 'ai-summary' %}" class="qm-note">{% csrf_token %}<input type="hidden" name="q" value="{{ q }}">{% for hit in hits %}{% if forloop.counter <= 3 and not hit.record.source.is_synthetic %}<input type="hidden" name="case_ids" value="{{ hit.record.pk }}">{% endif %}{% endfor %}
+        {% if ai_assist_enabled %}<button type="submit" class="qm-main-btn">Попросити ШІ пояснити збіги</button><p>Лише після натискання до OpenAI буде передано запит і до трьох знеособлених офіційних витягів. Може стягуватися плата за API-запит.</p>
+        {% else %}<strong>ШІ-огляд можна підключити</strong><p>Додайте секрет OPENAI_API_KEY у Render. Після цього ШІ запускатиметься лише кнопкою; звичайний пошук не надсилає дані назовні.</p>{% endif %}
+      </form>{% endif %}
       <form method="post" action="{% url 'quick-jurimetry-v17' %}">{% csrf_token %}
       <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="article" value="{{ form.article.value|default:'' }}"><input type="hidden" name="article_part" value="{{ form.article_part.value|default:'' }}"><input type="hidden" name="date_from" value="{{ form.date_from.value|default:'' }}"><input type="hidden" name="date_to" value="{{ form.date_to.value|default:'' }}"><input type="hidden" name="category" value="{{ form.category.value|default:'' }}"><input type="hidden" name="court" value="{{ form.court.value|default:'' }}">
       <div class="qm-grid">{% for hit in hits %}

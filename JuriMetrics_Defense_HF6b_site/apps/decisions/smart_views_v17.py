@@ -1,5 +1,6 @@
 """One local search workflow over actual imported documents, with honest scope."""
 import re
+import os
 from urllib.parse import urlencode
 from django.conf import settings
 from django.core.paginator import Page, Paginator
@@ -170,6 +171,7 @@ def search_v17(request):
         'preliminary_meta': {'matched_total': len(prelim), 'scanned_total': min(LegalRecord.objects.count(), 1000)},
         'count_primary': CourtDecision.objects.exclude(source__is_synthetic=True).count(),
         'count_preliminary': LegalRecord.objects.count(),
+        'ai_assist_enabled': bool(os.environ.get('OPENAI_API_KEY', '').strip()),
         'guest_history': request.session.get(GUEST_KEY, []) if not request.user.is_authenticated else [],
     })
     response['Cache-Control'] = 'private, no-store'

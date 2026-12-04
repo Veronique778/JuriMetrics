@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}ШІ-огляд судових рішень · JuriMetrics{% endblock %}
+{% block breadcrumb %}ШІ-огляд{% endblock %}
+{% block content %}
+<main class="qm-wrap">
+  <section class="qm-hero">
+    <span class="qm-kicker">JURIMETRICS / ШІ-ОГЛЯД</span>
+    <h1>Огляд знайдених рішень</h1>
+    <p>Це допоміжне узагальнення джерельних текстів, а не юридична порада чи прогноз.</p>
+  </section>
+  {% if error %}<div class="qm-note qm-alert" role="alert">{{ error }}</div>{% endif %}
+  {% if answer %}<section class="qm-results"><h2>Відповідь ШІ</h2><p class="qm-excerpt">{{ answer|linebreaksbr }}</p></section>{% endif %}
+  {% if query %}<section class="qm-results"><h2>Запит</h2><p>{{ query }}</p></section>{% endif %}
+  {% if cases %}<section class="qm-results"><h2>Використані офіційні джерела</h2><div class="qm-grid">
+    {% for case in cases %}<article class="qm-case"><strong>{{ case.case_number }}</strong>{% if case.date %}<span> · {{ case.date }}</span>{% endif %}{% if case.court %}<p>{{ case.court }}</p>{% endif %}<a href="{{ case.source_url }}" target="_blank" rel="noopener noreferrer">Оригінал у ЄДРСР ↗</a></article>{% endfor %}
+  </div></section>{% endif %}
+  {% if answer %}<div class="qm-note">Запит і вибрані знеособлені витяги передані OpenAI для цієї відповіді. Цей застосунок не зберігає відповідь у базі.</div>{% endif %}
+  <div class="qm-actions"><a class="qm-main-btn" href="{% url 'decision-search' %}{% if query %}?q={{ query|urlencode }}{% endif %}">Повернутися до пошуку</a></div>
+</main>
+{% endblock %}
