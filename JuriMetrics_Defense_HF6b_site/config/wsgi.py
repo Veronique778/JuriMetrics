@@ -23,3 +23,20 @@ if demo_seed.strip().lower() in {'1', 'true', 'yes'}:
     from django.core.management import call_command
 
     call_command('seed_demo', verbosity=0)
+
+# Optional public source sample. The manifest contains only DSA metadata and
+# official URLs; Render retrieves each selected RTF, masks identifiers, and
+# stores the sanitized text in its demo database. No local profile DB is read.
+if (
+    (os.environ.get('RENDER') or os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
+    and os.environ.get('JURIMETRICS_EDRSR_SAMPLE_B64')
+):
+    import logging
+    from django.core.management import call_command
+
+    try:
+        call_command('seed_public_sample', verbosity=0)
+    except Exception:
+        logging.getLogger(__name__).exception(
+            'Could not refresh the selected public EDRSR demo sample.'
+        )
