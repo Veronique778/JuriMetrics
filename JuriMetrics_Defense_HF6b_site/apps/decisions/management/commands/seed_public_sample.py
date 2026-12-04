@@ -8,6 +8,7 @@ from datetime import date
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
+from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -53,8 +54,12 @@ _PSEUDONYM = re.compile(r"\b(?:ОСОБА|ІНФОРМАЦІЯ|АДРЕСА)[_\s
 
 
 def _manifest():
-    encoded = os.environ.get("JURIMETRICS_EDRSR_SAMPLE_B64", "")
-    raw = base64.b64decode(encoded, validate=True).decode("utf-8")
+    encoded = os.environ.get("JURIMETRICS_EDRSR_SAMPLE_B64", "").strip()
+    if encoded:
+        raw = base64.b64decode(encoded, validate=True).decode("utf-8")
+    else:
+        manifest_path = Path(__file__).resolve().parents[4] / "data" / "public_demo_sample.json"
+        raw = manifest_path.read_text(encoding="utf-8")
     rows = json.loads(raw)
     if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
         raise ValueError(f"Manifest must contain 1..{MAX_ROWS} records")
@@ -146,9 +151,12 @@ class Command(BaseCommand):
         imported = skipped = 0
         for row in rows:
             identifier = f"edrsr-open:{row['doc_id']}"
+            if CourtDecision.objects.filter(source=source, source_identifier=identifier).exists():
+                imported += 1
+                continue
             try:
                 plain_text = sanitize_public_text(_fetch_rtf(row["source_url"]))
-            except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+            except Exception as exc:
                 skipped += 1
                 LOG.warning("Public EDRSR sample item %s skipped (%s)", row["doc_id"], type(exc).__name__)
                 continue

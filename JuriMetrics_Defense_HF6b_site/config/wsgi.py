@@ -29,7 +29,10 @@ if demo_seed.strip().lower() in {'1', 'true', 'yes'}:
 # stores the sanitized text in its demo database. No local profile DB is read.
 if (
     (os.environ.get('RENDER') or os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
-    and os.environ.get('JURIMETRICS_EDRSR_SAMPLE_B64')
+    and (
+        os.environ.get('JURIMETRICS_EDRSR_SAMPLE_B64')
+        or os.path.exists(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'public_demo_sample.json'))
+    )
 ):
     import logging
     from django.core.management import call_command
