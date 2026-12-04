@@ -125,7 +125,15 @@ def search_v17(request):
             scan_count = min(count, MAX_SCAN)
             scan_limited = count > MAX_SCAN
         if demo:
-            demo_hits = rank_records(q, DEMO_CASES, article=data.get('article', ''), max_results=15, event=event)
+            # Keep the same explainable ranking pipeline in the demo that the
+            # production search uses. Synthetic cases are only ranking fixtures;
+            # they never enter the real-corpus queryset above.
+            demo_hits, demo_engine = rank_hybrid(
+                q, DEMO_CASES, article=data.get('article', ''), event=event,
+                limit=15, model_dir=None,
+            )
+            if q or event:
+                ai_engine = demo_engine
         if has_filters:
             if request.user.is_authenticated:
                 capture_activity(request, 'search', params, result_count=len(hits) + len(prelim))
